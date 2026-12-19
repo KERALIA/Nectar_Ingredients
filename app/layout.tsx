@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Plus_Jakarta_Sans, Inter } from 'next/font/google'
+import { Plus_Jakarta_Sans, Inter, Fraunces, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import Navbar from '../components/layout/Navbar'
 import Footer from '../components/layout/Footer'
@@ -12,6 +12,7 @@ import SampleBasketBadge from '../components/ui/SampleBasketBadge'
 import ChatWidget from '../components/ChatWidget'
 import Preloader from '../components/ui/Preloader'
 import SmoothScrollProvider from '../components/providers/SmoothScrollProvider'
+import MotionProvider from '../components/providers/MotionProvider'
 import SwipeNavigation from '../components/ui/SwipeNavigation'
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -24,6 +25,21 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-body',
+  display: 'swap',
+  preload: true,
+})
+
+const fraunces = Fraunces({
+  subsets: ['latin'],
+  style: ['normal', 'italic'],
+  variable: '--font-fraunces',
+  display: 'swap',
+  preload: true,
+})
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-mono',
   display: 'swap',
   preload: true,
 })
@@ -131,9 +147,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning>
       <head>
         <meta name="apple-mobile-web-app-title" content="Nectar Ingredients" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;1,9..144,700&display=swap" rel="stylesheet" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -158,25 +171,29 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body
         suppressHydrationWarning
-        className={`${plusJakartaSans.variable} ${inter.variable} font-body bg-ni-bg text-ni-primary antialiased`}
+        className={`${plusJakartaSans.variable} ${inter.variable} ${fraunces.variable} ${jetbrainsMono.variable} font-body bg-ni-bg text-ni-primary antialiased`}
       >
         <Preloader />
         <SwipeNavigation />
-        <SmoothScrollProvider>
-          <ThemeProvider>
-            <SearchProvider>
-              <CartProvider>
-                <SampleBasketProvider>
-                  <Navbar />
-                  <main aria-label="Main content">{children}</main>
-                  <Footer />
-                  <SampleBasketBadge />
-                </SampleBasketProvider>
-              </CartProvider>
-            </SearchProvider>
-          </ThemeProvider>
-          <ChatWidget />
-        </SmoothScrollProvider>
+        <div data-site-content>
+          <MotionProvider>
+            <SmoothScrollProvider>
+              <ThemeProvider>
+                <SearchProvider>
+                  <CartProvider>
+                    <SampleBasketProvider>
+                      <Navbar />
+                      <main aria-label="Main content">{children}</main>
+                      <Footer />
+                      <SampleBasketBadge />
+                    </SampleBasketProvider>
+                  </CartProvider>
+                </SearchProvider>
+              </ThemeProvider>
+              <ChatWidget />
+            </SmoothScrollProvider>
+          </MotionProvider>
+        </div>
       </body>
     </html>
   )

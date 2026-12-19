@@ -6,6 +6,7 @@ import Image from 'next/image'
 import { useSampleBasket } from '../../context/SampleBasketContext'
 import { User } from '@supabase/supabase-js'
 import { useRouter } from 'next/navigation'
+import { launchPowderArc } from '../../lib/motion'
 
 interface ProductCardProps {
   product: Product
@@ -42,6 +43,32 @@ const TARGET_REPLACED_IMAGES = new Set([
   '/Images/Turmeric_Powder.webp',
 ])
 
+function CategorySprig({ category }: { category: Product['category'] }) {
+  if (category === 'fruit') {
+    return (
+      <svg className="w-4 h-4 text-ni-rust/85 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 20c4.4 0 7.5-3.1 7.5-7.2 0-3.3-2.1-5.8-4.7-6.3-1-.2-2 .2-2.8.8-.8-.6-1.8-1-2.8-.8C6.6 7 4.5 9.5 4.5 12.8 4.5 16.9 7.6 20 12 20Z" />
+        <path d="M12 7c.1-2.1 1.4-3.6 3.5-4" />
+        <path d="M12 6.8c-.4-1.4-1.5-2.3-2.9-2.5.4 1.4 1.4 2.3 2.9 2.5Z" />
+      </svg>
+    )
+  }
+  if (category === 'spice') {
+    return (
+      <svg className="w-4 h-4 text-ni-rust/85 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 3v18M5.2 7.5l13.6 9M18.8 7.5l-13.6 9" />
+        <circle cx="12" cy="12" r="2.2" className="fill-ni-rust/20" />
+      </svg>
+    )
+  }
+  return (
+    <svg className="w-4 h-4 text-ni-rust/85 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 19c2-7.5 6.5-12 14-14-1.5 7.5-6 12-14 14Z" />
+      <path d="M5 19c4-3.5 7.5-6.5 11.5-9.5" />
+    </svg>
+  )
+}
+
 export default function ProductCard({
   product,
   showDescription = true,
@@ -56,6 +83,7 @@ export default function ProductCard({
   const cardRef = useRef<HTMLElement>(null)
   const [isVisible, setIsVisible] = useState(false)
   const [imgError, setImgError] = useState(false)
+  const [justAddedKey, setJustAddedKey] = useState(0)
 
   /* Intersection Observer with pre-emptive reveal to prevent scroll pauses */
   useEffect(() => {
@@ -106,36 +134,37 @@ export default function ProductCard({
       className={`
         scroll-mt-28 relative flex flex-col h-full group rounded-2xl overflow-hidden
         border select-none
-        ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}
+        ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-100 translate-y-3'}
         ${
           highlighted
-            ? 'bg-ni-rust-bg border-ni-rust ring-2 ring-ni-rust/30 shadow-lg'
-            : 'bg-ni-surface border-ni-border/30 hover:border-ni-rust/50 shadow-sm hover:shadow-md'
+            ? 'bg-ni-rust-bg border-ni-rust ring-2 ring-ni-rust/40 shadow-lg ni-focus-spotlight'
+            : 'bg-ni-surface border-ni-border/30 hover:border-ni-rust/55 shadow-sm hover:shadow-hover hover:-translate-y-1.5'
         }
-        transition-colors duration-200
+        transition-[opacity,transform,border-color,box-shadow,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]
       `}
     >
       {/* Secondary legacy anchor for backward compatibility */}
       <span id={`product-${product.slug}`} className="sr-only" aria-hidden="true" />
 
-      {/* Top Banner Bar: Category + SKU Badge */}
-      <div className="p-4 pb-0 flex items-center justify-between z-10">
-        <div className="flex items-center gap-2">
-          <span
-            className="w-2.5 h-2.5 rounded-full ring-2 ring-white/30 shadow-sm"
-            style={{ backgroundColor: product.swatchHex || 'var(--rust)' }}
-            aria-hidden="true"
-          />
-          <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full border cat-badge-${product.category}`}>
+      {/* Top Banner Bar: Artful botanical category mark + animated hairline rule + SKU */}
+      <div className="px-4 pt-4 pb-0 flex items-center gap-2.5 z-10">
+        <div className="flex items-center gap-1.5 flex-shrink-0">
+          <span className="inline-flex transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:rotate-12 group-hover:scale-110">
+            <CategorySprig category={product.category} />
+          </span>
+          <span className="font-fraunces italic text-[13px] font-medium capitalize text-ni-primary tracking-[0.01em] leading-none">
             {product.category}
           </span>
         </div>
-        <span className="font-mono text-[11px] text-neutral-500 select-none">
+        <span className="relative flex-1 h-px bg-ni-border/60 overflow-hidden" aria-hidden="true">
+          <span className="absolute inset-0 bg-ni-rust origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]" />
+        </span>
+        <span className="font-body text-[11px] font-medium text-ni-muted/90 tracking-[0.04em] tabular-nums select-none flex-shrink-0">
           {product.sku}
         </span>
       </div>
 
-      {/* Image Area with Botanical Swatch Tint & Ambient Aura */}
+      {/* Image Area with Botanical Swatch Tint & Layered Follow-Through Aura */}
       <div className="px-4 pt-3 pb-2">
         <div
           onClick={handleOpenSpecs}
@@ -150,9 +179,9 @@ export default function ProductCard({
             backgroundColor: product.swatchHex ? `${product.swatchHex}0C` : 'var(--ni-rust-bg)',
           }}
         >
-          {/* Ambient Swatch Glow Effect */}
+          {/* Ambient Swatch Glow Effect — trails behind card lift (Secondary Action + Follow Through) */}
           <div
-            className="absolute w-32 h-32 rounded-full filter blur-[28px] opacity-25 pointer-events-none transition-transform motion-reduce:transition-none duration-500 group-hover:scale-125"
+            className="absolute w-32 h-32 rounded-full filter blur-[28px] opacity-25 group-hover:opacity-45 pointer-events-none transition-[transform,opacity] motion-reduce:transition-none duration-500 delay-75 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-[1.35]"
             style={{ backgroundColor: product.swatchHex || 'var(--rust)' }}
           />
 
@@ -162,10 +191,10 @@ export default function ProductCard({
               alt={`Bulk ${product.name} Supplier & Wholesale Distributor — Nectar Ingredients`}
               fill
               priority={priority}
-              className={`relative object-contain transition-transform duration-700 ease-out drop-shadow-md ${
+              className={`relative object-contain transition-transform duration-500 delay-[40ms] ease-[cubic-bezier(0.34,1.56,0.64,1)] drop-shadow-md group-hover:-translate-y-1.5 group-hover:-rotate-2 ${
                 isReplacedImage
-                  ? 'p-0 scale-110 sm:scale-115 group-hover:scale-120'
-                  : 'p-3 group-hover:scale-108'
+                  ? 'p-0 scale-[1.1] sm:scale-[1.15] group-hover:scale-[1.22]'
+                  : 'p-3 group-hover:scale-[1.1]'
               }`}
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
               onError={() => setImgError(true)}
@@ -182,8 +211,8 @@ export default function ProductCard({
             </div>
           )}
 
-          {/* Quick Details Overlay Badge */}
-          <div className="absolute bottom-2.5 right-2.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
+          {/* Quick Details Overlay Badge — trails up last (Follow Through) */}
+          <div className="absolute bottom-2.5 right-2.5 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-[opacity,transform] duration-[250ms] delay-100 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none">
             <span className="text-xs font-medium bg-ni-surface/95 dark:bg-black/85 backdrop-blur-md text-ni-primary px-2.5 py-0.5 rounded-md border border-ni-border/30 shadow-sm">
               View Specs
             </span>
@@ -237,44 +266,61 @@ export default function ProductCard({
           <button
             type="button"
             onClick={handleOpenSpecs}
-            className="flex-1 py-2 px-3 rounded-lg border border-ni-border/40 hover:border-ni-rust hover:text-ni-rust font-body text-xs font-semibold text-ni-secondary hover:bg-ni-rust/5 transition-colors text-center flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ni-rust"
+            className="flex-1 py-2 px-3 rounded-lg border border-ni-border/40 hover:border-ni-rust hover:text-ni-rust font-body text-xs font-semibold text-ni-secondary hover:bg-ni-rust/5 text-center flex items-center justify-center gap-1.5 cursor-pointer btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ni-rust"
             aria-label={`View full technical specs for ${product.name}`}
           >
             <span>Specs</span>
           </button>
 
-          {/* Primary Action: Add to Cart */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation()
-              toggleBasket({
-                id: product.id,
-                slug: product.slug,
-                name: product.name,
-                sku: product.sku,
-                category: product.category,
-              })
-            }}
-            aria-label={inBasket ? `Remove ${product.name} from cart` : `Add ${product.name} to cart`}
-            aria-pressed={inBasket}
-            className={`flex-1 py-2 px-3 rounded-lg font-body text-xs font-semibold transition-colors duration-200 flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ni-rust ${
-              inBasket
-                ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                : 'bg-ni-rust text-white hover:bg-ni-rust-lt'
-            }`}
-          >
-            {inBasket ? (
-              <>
-                <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20" aria-hidden="true">
-                  <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                </svg>
-                <span>In Cart</span>
-              </>
-            ) : (
-              <span>Add to Cart</span>
+          {/* Primary Action: Add to Cart — Arc Launch + Squash Pop + Exaggerated Burst */}
+          <div className="relative flex-1">
+            {justAddedKey > 0 && inBasket && (
+              <span
+                key={`btn-ring-${justAddedKey}`}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 rounded-lg ni-impact-ring border-2 border-emerald-500"
+              />
             )}
-          </button>
+            <button
+              key={`add-btn-${justAddedKey}`}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                if (!inBasket) {
+                  launchPowderArc(e.currentTarget, {
+                    color: product.swatchHex || '#BC4B20',
+                    label: product.name,
+                  })
+                  setJustAddedKey((k) => k + 1)
+                }
+                toggleBasket({
+                  id: product.id,
+                  slug: product.slug,
+                  name: product.name,
+                  sku: product.sku,
+                  category: product.category,
+                })
+              }}
+              aria-label={inBasket ? `Remove ${product.name} from cart` : `Add ${product.name} to cart`}
+              aria-pressed={inBasket}
+              className={`w-full py-2 px-3 rounded-lg font-body text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ni-rust ${
+                inBasket
+                  ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                  : 'bg-ni-rust text-white hover:bg-ni-rust-lt'
+              } ${justAddedKey > 0 && inBasket ? 'ni-badge-pop' : ''}`}
+            >
+              {inBasket ? (
+                <>
+                  <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20" aria-hidden="true">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                  </svg>
+                  <span>In Cart</span>
+                </>
+              ) : (
+                <span>Add to Cart</span>
+              )}
+            </button>
+          </div>
         </div>
       </div>
     </article>

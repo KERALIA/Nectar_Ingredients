@@ -2,9 +2,11 @@
 
 import { useEffect, useState, useMemo } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { motion, AnimatePresence } from 'motion/react'
 import ProductGrid from '../../components/products/ProductGrid'
 import SectionHeading from '../../components/ui/SectionHeading'
 import Button from '../../components/ui/Button'
+import RevealSection from '../../components/ui/RevealSection'
 import { extendedRange, products } from '../../lib/data'
 import { useSampleBasket } from '../../context/SampleBasketContext'
 import { useSearch } from '../../context/SearchContext'
@@ -12,6 +14,7 @@ import { useDebounce } from '../../lib/hooks'
 import { createClient } from '@/lib/supabase/client'
 import { User } from '@supabase/supabase-js'
 import CertificatesSection from '@/components/products/CertificatesSection'
+import { EASE, SPRING } from '../../lib/motion'
 
 // ── Order Cart discovery banner with real-time tracker ─────────────────────
 function SampleBoxBanner() {
@@ -21,73 +24,89 @@ function SampleBoxBanner() {
 
   if (!mounted) return null
 
-  // Active progress meter when powders are selected
-  if (totalItems > 0) {
-    return (
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4
-                      border border-ni-border/30 bg-ni-surface p-6 mb-10 rounded-2xl shadow-sm">
-        <div className="flex items-center gap-4">
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
-            <svg className="w-5 h-5 fill-current" viewBox="0 0 20 20" aria-hidden="true">
-              <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-            </svg>
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 motion-safe:animate-pulse" />
-              <h4 className="font-heading font-bold text-ni-primary text-base">
+  // Active progress meter when powders are selected (Staging + Pose-to-Pose swap)
+  return (
+    <AnimatePresence mode="wait">
+      {totalItems > 0 ? (
+        <motion.div
+          key="banner-active"
+          initial={{ opacity: 0, y: 10, scale: 0.985 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -8, scale: 0.985 }}
+          transition={SPRING.follow}
+          className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4
+                     border border-emerald-500/35 bg-ni-surface p-6 mb-10 rounded-3xl shadow-sm"
+        >
+          <div className="flex items-center gap-4">
+            <motion.div
+              key={`check-${totalItems}`}
+              initial={{ scale: 0.7 }}
+              animate={{ scale: 1 }}
+              transition={SPRING.bounce}
+              className="w-10 h-10 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 flex items-center justify-center flex-shrink-0"
+            >
+              <svg className="w-5 h-5 fill-current" viewBox="0 0 20 20" aria-hidden="true">
+                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+              </svg>
+            </motion.div>
+            <div>
+              <h4 className="font-fraunces font-semibold text-ni-primary text-lg tabular-nums">
                 Cart: {totalItems} Ingredient{totalItems !== 1 ? 's' : ''} Selected
               </h4>
+              <p className="font-body text-xs sm:text-sm text-ni-secondary mt-0.5 leading-relaxed">
+                1 kg trial samples and bulk bags, batch-checked for moisture and color.
+              </p>
             </div>
-            <p className="font-body text-xs sm:text-sm text-ni-secondary mt-1 leading-relaxed">
-              1 kg commercial trial samples and bulk drum dispatches. Batch verified for moisture and color. Dispatches within 24 to 48 hours.
-            </p>
           </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => {
-            if (typeof window !== 'undefined') {
-              window.dispatchEvent(new CustomEvent('open-sample-basket'))
-            }
-          }}
-          className="flex-shrink-0 w-full sm:w-auto mt-2 sm:mt-0 px-6 py-3 rounded-xl bg-ni-rust text-white font-body text-xs sm:text-sm font-semibold hover:bg-ni-rust-lt transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ni-rust"
+          <button
+            type="button"
+            onClick={() => {
+              if (typeof window !== 'undefined') {
+                window.dispatchEvent(new CustomEvent('open-sample-basket'))
+              }
+            }}
+            className="flex-shrink-0 w-full sm:w-auto mt-2 sm:mt-0 px-6 py-3 rounded-full bg-ni-rust text-white font-body text-xs sm:text-sm font-medium hover:bg-ni-rust-lt transition-colors cursor-pointer btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ni-rust"
+          >
+            Review Cart &amp; Checkout
+          </button>
+        </motion.div>
+      ) : (
+        <motion.div
+          key="banner-empty"
+          initial={{ opacity: 0, y: 10, scale: 0.985 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -8, scale: 0.985 }}
+          transition={{ duration: 0.32, ease: EASE.editorial }}
+          className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4
+                     border border-ni-border/60 bg-ni-surface p-6 mb-10 rounded-3xl"
         >
-          Review Cart &amp; Checkout
-        </button>
-      </div>
-    )
-  }
-
-  // Initial discovery banner
-  return (
-    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4
-                    border border-ni-border/30 bg-ni-surface p-6 mb-10 rounded-2xl shadow-sm">
-      <div className="flex items-center gap-4">
-        <div className="w-10 h-10 rounded-xl bg-ni-rust/10 text-ni-rust flex items-center justify-center flex-shrink-0">
-          <svg className="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" strokeWidth="2" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-          </svg>
-        </div>
-        <div>
-          <h4 className="font-heading font-bold text-ni-primary text-base">Order 1 kg Trial Packs or Bulk Drums</h4>
-          <p className="font-body text-xs sm:text-sm text-ni-secondary mt-1 leading-relaxed">
-            Select any single-ingredient powders and add them directly to your cart for lab evaluation or commercial manufacturing.
-          </p>
-        </div>
-      </div>
-      <button
-        type="button"
-        onClick={() => {
-          if (typeof window !== 'undefined') {
-            window.dispatchEvent(new CustomEvent('open-sample-basket'))
-          }
-        }}
-        className="flex-shrink-0 w-full sm:w-auto mt-2 sm:mt-0 px-6 py-3 rounded-xl border border-ni-rust text-ni-rust hover:bg-ni-rust hover:text-white font-body text-xs sm:text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ni-rust"
-      >
-        View Cart
-      </button>
-    </div>
+          <div className="flex items-center gap-4">
+            <div className="w-10 h-10 rounded-full bg-ni-rust/10 text-ni-rust flex items-center justify-center flex-shrink-0">
+              <svg className="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" strokeWidth="1.8" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+            </div>
+            <div>
+              <h4 className="font-fraunces font-semibold text-ni-primary text-lg">Order 1 kg trial packs or bulk bags</h4>
+              <p className="font-body text-xs sm:text-sm text-ni-secondary mt-0.5 leading-relaxed">
+                Pick any single-ingredient powders below and add them to your cart for lab trials or production runs.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              if (typeof window !== 'undefined') {
+                window.dispatchEvent(new CustomEvent('open-sample-basket'))
+              }
+            }}
+            className="flex-shrink-0 w-full sm:w-auto mt-2 sm:mt-0 px-6 py-2.5 rounded-full border border-ni-rust text-ni-rust hover:bg-ni-rust hover:text-white font-body text-xs sm:text-sm font-medium transition-colors cursor-pointer btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ni-rust"
+          >
+            View Cart
+          </button>
+        </motion.div>
+      )}
+    </AnimatePresence>
   )
 }
 
@@ -186,60 +205,77 @@ export default function ProductsClient({ initialPrices = {} }: ProductsClientPro
         />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-ni-surface border border-ni-border/30 text-ni-rust font-body text-xs font-medium mb-6">
-            <span>Official product catalog</span>
-          </div>
+          <motion.p
+            initial={{ opacity: 1, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.36, ease: EASE.editorial }}
+            className="font-body text-xs font-semibold uppercase tracking-[0.06em] text-ni-rust mb-4"
+          >
+            Product Catalog
+          </motion.p>
 
-          <h1
-            className="font-heading font-black text-ni-primary tracking-tight max-w-3xl leading-tight"
+          <motion.h1
+            initial={{ opacity: 1, y: 16 }}
+            animate={{ opacity: 1, y: [16, -2, 0] }}
+            transition={{ duration: 0.46, delay: 0.04, times: [0, 0.74, 1], ease: EASE.editorial }}
+            className="font-fraunces font-semibold text-ni-primary tracking-[-0.025em] max-w-3xl leading-[1.08]"
             style={{ fontSize: 'var(--text-h1)' }}
           >
-            {products.length} Pure Dehydrated Food Powders
-          </h1>
+            {products.length} pure dehydrated food powders.
+          </motion.h1>
 
-          <p className="font-body text-ni-secondary mt-4 max-w-2xl leading-relaxed text-base sm:text-lg">
-            Manufactured in Surendranagar, Gujarat. Supplied in 1 kg samples up to 25 kg commercial bags. Every batch lab-tested for moisture, mesh size, and color integrity.
-          </p>
+          <motion.p
+            initial={{ opacity: 1, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.42, delay: 0.08, ease: EASE.editorial }}
+            className="font-body text-ni-secondary mt-4 max-w-2xl leading-relaxed text-sm sm:text-base"
+          >
+            Made in Surendranagar, Gujarat. Packed from 1 kg trial pouches to 25 kg commercial bags, with moisture, mesh, and color checked on every batch.
+          </motion.p>
 
-          {/* Key Value Badges */}
-          <div className="flex flex-wrap gap-2.5 mt-6">
-            {[
-              '100% Single-Ingredient',
-              '0% Additives or Fillers',
-              'FSSAI & ISO Quality Standard',
-              '80 to 100 Mesh Fine Grind Options',
-            ].map((badge) => (
-              <span
-                key={badge}
-                className="font-body text-xs text-ni-primary bg-ni-surface px-3 py-1.5 rounded-lg border border-ni-border/30 shadow-xs"
-              >
-                ✓ {badge}
-              </span>
-            ))}
-          </div>
+          {/* Clean inline specs row — no boxy checkmark pills */}
+          <motion.div
+            initial={{ opacity: 1, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.12, ease: EASE.editorial }}
+            className="flex flex-wrap items-center gap-x-6 gap-y-2 mt-6 pt-6 border-t border-ni-border/50 font-body text-xs font-medium text-ni-secondary"
+          >
+            <span>Single-ingredient only</span>
+            <span className="text-ni-border2" aria-hidden="true">·</span>
+            <span>No fillers or anti-caking agents</span>
+            <span className="text-ni-border2" aria-hidden="true">·</span>
+            <span>FSSAI &amp; ISO standard</span>
+            <span className="text-ni-border2" aria-hidden="true">·</span>
+            <span>80 to 100 mesh grind</span>
+          </motion.div>
 
           {/* Actions */}
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <motion.div
+            initial={{ opacity: 1, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.16, ease: EASE.editorial }}
+            className="mt-8 flex flex-wrap items-center gap-3"
+          >
             <a
               href="/NECTAR_BROCHURE.pdf"
               download
-              className="inline-flex items-center gap-2 font-body text-xs sm:text-sm font-semibold text-white bg-ni-rust hover:bg-ni-rust-lt px-5 py-3 rounded-xl transition-colors duration-200"
+              className="group/dl inline-flex items-center gap-2 font-body text-xs sm:text-sm font-medium text-white bg-ni-rust hover:bg-ni-rust-lt px-6 py-3 rounded-full transition-[background-color,box-shadow] duration-150 btn-press"
             >
-              <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20" aria-hidden="true">
-                <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clipRule="evenodd" />
+              <svg className="w-4 h-4 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/dl:translate-y-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
               </svg>
-              <span>Download Full Brochure (PDF)</span>
+              <span>Download Brochure (PDF)</span>
             </a>
 
             <Button
               variant="outline"
               size="md"
               href="/contact"
-              className="rounded-xl border-ni-border/40 text-ni-primary hover:border-ni-rust hover:text-ni-rust"
+              className="rounded-full px-6 border-ni-border/70 text-ni-primary hover:border-ni-rust hover:text-ni-rust"
             >
               Request Custom Formulation
             </Button>
-          </div>
+          </motion.div>
         </div>
       </div>
 
@@ -304,7 +340,7 @@ export default function ProductsClient({ initialPrices = {} }: ProductsClientPro
         </nav>
 
         {/* ── Extended Dehydrated Range Section ── */}
-        <section className="mt-24 pt-16 border-t border-ni-border/20">
+        <RevealSection as="section" className="mt-24 pt-16 border-t border-ni-border/20">
           <SectionHeading
             tag="Custom and bulk orders"
             heading="Extended Dehydrated Catalog"
@@ -329,10 +365,11 @@ export default function ProductsClient({ initialPrices = {} }: ProductsClientPro
                 key={item.name}
                 className="flex items-center justify-between p-5 rounded-xl
                            border border-ni-border/30 bg-ni-surface
-                           hover:border-ni-rust/40 transition-colors duration-200 group"
+                           hover:border-ni-rust/45 hover:-translate-y-1 hover:shadow-card
+                           transition-[border-color,transform,box-shadow] duration-[250ms] ease-[cubic-bezier(0.22,1,0.36,1)] group"
               >
                 <div className="flex items-center gap-3">
-                  <span className="w-2 h-2 rounded-full bg-ni-rust flex-shrink-0" aria-hidden="true" />
+                  <span className="w-2 h-2 rounded-full bg-ni-rust flex-shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-150" aria-hidden="true" />
                   <span className="font-body text-sm font-semibold text-ni-primary group-hover:text-ni-rust transition-colors">{item.name}</span>
                 </div>
                 <span className="font-mono text-xs text-ni-muted bg-ni-bg px-2.5 py-1 rounded border border-ni-border/20">
@@ -347,7 +384,7 @@ export default function ProductsClient({ initialPrices = {} }: ProductsClientPro
               Inquire About Custom Cuts &amp; Bulk Rates
             </Button>
           </div>
-        </section>
+        </RevealSection>
 
         {/* ── Certificates of Analysis (COA) Hub Section ── */}
         <CertificatesSection />

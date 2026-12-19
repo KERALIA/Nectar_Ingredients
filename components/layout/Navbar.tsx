@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
+import { motion, AnimatePresence } from 'motion/react'
 import ThemeToggle from '@/components/ui/ThemeToggle'
 import { useSearch } from '../../context/SearchContext'
 import { useSampleBasket } from '../../context/SampleBasketContext'
@@ -11,6 +12,7 @@ import { createClient } from '@/lib/supabase/client'
 import { User } from '@supabase/supabase-js'
 import { products } from '../../lib/data'
 import { Product } from '../../types'
+import { EASE, SPRING, NI_CART_LAND_EVENT } from '../../lib/motion'
 
 const NAV_LINKS = [
   { label: 'Home', href: '/' },
@@ -32,7 +34,20 @@ export default function Navbar() {
   const mobileSearchContainerRef = useRef<HTMLDivElement>(null)
   const [user, setUser] = useState<User | null>(null)
   const [mounted, setMounted] = useState(false)
+  const [cartImpactKey, setCartImpactKey] = useState(0)
+  const [impactColor, setImpactColor] = useState('#BC4B20')
   const supabase = createClient()
+
+  // Listen for curved powder arc landing impact (Squash & Stretch + Exaggerated Feedback)
+  useEffect(() => {
+    const onImpact = (e: Event) => {
+      const detail = (e as CustomEvent<{ color?: string }>).detail
+      setImpactColor(detail?.color || '#BC4B20')
+      setCartImpactKey((k) => k + 1)
+    }
+    window.addEventListener(NI_CART_LAND_EVENT, onImpact)
+    return () => window.removeEventListener(NI_CART_LAND_EVENT, onImpact)
+  }, [])
 
   useEffect(() => {
     setMounted(true)
@@ -169,10 +184,10 @@ export default function Navbar() {
         }}
       >
         <div
-          className={`max-w-7xl mx-auto rounded-full backdrop-blur-2xl border ${
+          className={`max-w-7xl mx-auto rounded-full backdrop-blur-xl border transition-[background-color,border-color,box-shadow,padding] duration-300 ease-[cubic-bezier(0.65,0,0.35,1)] ${
             scrolled
-              ? 'bg-white/95 dark:bg-neutral-900/95 border-neutral-200/80 dark:border-neutral-800 shadow-2xl py-2 px-4 sm:px-6'
-              : 'bg-white/95 dark:bg-neutral-900/95 border-neutral-200/80 dark:border-neutral-800 shadow-xl py-2.5 px-4 sm:px-6'
+              ? 'bg-[#FDFCF8]/95 dark:bg-[#1A1A1A]/90 border-[#E2DDD5]/90 dark:border-white/10 shadow-[0_8px_32px_rgba(26,26,26,0.10)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.45)] py-2 px-4 sm:px-6'
+              : 'bg-[#FDFCF8]/85 dark:bg-[#1A1A1A]/85 border-[#E2DDD5]/80 dark:border-white/10 shadow-[0_6px_24px_rgba(26,26,26,0.08)] dark:shadow-[0_8px_28px_rgba(0,0,0,0.35)] py-2.5 px-4 sm:px-6'
           }`}
         >
           <div className="flex items-center justify-between h-11 relative">
@@ -183,13 +198,13 @@ export default function Navbar() {
               className="group flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ni-rust focus-visible:ring-offset-2 rounded-full flex-shrink-0"
               aria-label="Nectar Ingredients Home"
             >
-              <div className="relative w-8 h-8 flex-shrink-0 flex items-center justify-center">
+              <div className="relative w-8 h-8 flex-shrink-0 flex items-center justify-center transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-110 group-hover:-rotate-6 group-active:scale-95">
                 <Image
                   src="/Nectar_Logo.png"
                   alt="Nectar Ingredients Official Logo"
                   width={32}
                   height={32}
-                  className="object-contain w-8 h-8 transition-transform duration-300 group-hover:scale-105"
+                  className="object-contain w-8 h-8"
                   priority
                 />
               </div>
@@ -197,7 +212,7 @@ export default function Navbar() {
               <div className="flex flex-col justify-center">
                 <div className="flex items-baseline gap-1 font-heading text-lg font-extrabold tracking-tight leading-none">
                   <span className="text-neutral-900 dark:text-white">Nectar</span>
-                  <span className="text-ni-rust font-black">.</span>
+                  <span className="text-ni-rust font-black inline-block transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-translate-y-0.5 group-hover:scale-125">.</span>
                   <span className="font-semibold text-neutral-800 dark:text-neutral-200 text-base">Ingredients</span>
                 </div>
                 <span className="hidden sm:block font-body text-[9px] font-medium text-ni-rust dark:text-orange-400 mt-0.5">
@@ -206,7 +221,7 @@ export default function Navbar() {
               </div>
             </Link>
 
-            {/* Desktop Navigation Links — Uncompressed, spacious layout */}
+            {/* Desktop Navigation Links — Shared layoutId indicator for Staging & Follow Through */}
             <nav className="hidden md:flex items-center gap-1 bg-neutral-100/90 dark:bg-neutral-800/90 px-2 py-1 rounded-full border border-neutral-200/80 dark:border-neutral-700 shadow-inner">
               {NAV_LINKS.map((link) => {
                 const isActive = pathname === link.href
@@ -214,13 +229,21 @@ export default function Navbar() {
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`font-body text-xs font-semibold px-4 py-1.5 transition-colors duration-200 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ni-rust ${
+                    className={`relative font-body text-xs font-semibold px-4 py-1.5 transition-colors duration-150 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ni-rust active:scale-95 ${
                       isActive
-                        ? 'bg-ni-rust text-white shadow-sm font-bold'
-                        : 'text-neutral-700 dark:text-neutral-200 hover:text-ni-rust dark:hover:text-white hover:bg-neutral-200/70 dark:hover:bg-neutral-700'
+                        ? 'text-white font-bold'
+                        : 'text-neutral-700 dark:text-neutral-200 hover:text-ni-rust dark:hover:text-white'
                     }`}
                   >
-                    {link.label}
+                    {isActive && (
+                      <motion.span
+                        layoutId="nav-active-pill"
+                        transition={SPRING.pill}
+                        className="absolute inset-0 rounded-full bg-ni-rust shadow-sm"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="relative z-10">{link.label}</span>
                   </Link>
                 )
               })}
@@ -231,54 +254,74 @@ export default function Navbar() {
 
               {/* OG Search Bar & Expandable Input with Live Dropdown */}
               <div ref={desktopSearchContainerRef} className="relative flex items-center">
-                <button
+                <motion.button
+                  type="button"
                   onClick={() => setIsSearchOpen(!isSearchOpen)}
-                  className="p-2 text-neutral-700 dark:text-neutral-200 hover:text-ni-rust dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ni-rust cursor-pointer"
+                  whileHover={{ scale: 1.08, rotate: isSearchOpen ? 10 : -8 }}
+                  whileTap={{ scaleX: 1.08, scaleY: 0.88, rotate: -18 }}
+                  transition={SPRING.snappy}
+                  className="p-2 text-neutral-700 dark:text-neutral-200 hover:text-ni-rust dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-full transition-[background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ni-rust cursor-pointer"
                   aria-label="Toggle search bar"
                   title="Search powders"
                 >
                   <svg className="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                   </svg>
-                </button>
+                </motion.button>
 
-                {/* Inline Expandable Search Bar */}
-                <form
-                  onSubmit={handleViewAllResults}
-                  className={`overflow-visible flex items-center ${
-                    isSearchOpen ? 'w-48 sm:w-60 ml-1 opacity-100' : 'w-0 opacity-0 pointer-events-none'
-                  }`}
-                >
-                  <div className="relative w-full">
-                    <input
-                      ref={inputRef}
-                      type="text"
-                      autoComplete="off"
-                      spellCheck={false}
-                      value={searchTerm}
-                      onChange={(e) => handleSearchChange(e.target.value)}
-                      placeholder="Search 40 powders..."
-                      className="w-full bg-neutral-100 dark:bg-ni-surface2 border border-neutral-300 dark:border-white/15 rounded-full text-xs px-3.5 py-1.5 pr-7 text-neutral-900 dark:text-white placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-ni-rust"
-                    />
-                    {searchTerm && (
-                      <button
-                        type="button"
-                        onClick={() => setSearchTerm('')}
-                        aria-label="Clear search text"
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-900 dark:hover:text-white text-xs font-bold p-0.5 transition-colors"
-                      >
-                        ✕
-                      </button>
-                    )}
-                  </div>
-                </form>
+                {/* Inline Expandable Search Bar — Pose to Pose + Slow In, Slow Out */}
+                <AnimatePresence initial={false}>
+                  {isSearchOpen && (
+                    <motion.form
+                      key="desktop-search-form"
+                      onSubmit={handleViewAllResults}
+                      initial={{ opacity: 0, scaleX: 0.72, x: 10 }}
+                      animate={{ opacity: 1, scaleX: 1, x: 0 }}
+                      exit={{ opacity: 0, scaleX: 0.75, x: 8 }}
+                      transition={{ duration: 0.24, ease: EASE.editorial }}
+                      style={{ transformOrigin: 'right center' }}
+                      className="flex items-center w-48 sm:w-60 ml-1"
+                    >
+                      <div className="relative w-full">
+                        <input
+                          ref={inputRef}
+                          type="text"
+                          autoComplete="off"
+                          spellCheck={false}
+                          value={searchTerm}
+                          onChange={(e) => handleSearchChange(e.target.value)}
+                          placeholder="Search 40 powders..."
+                          className="w-full bg-neutral-100 dark:bg-ni-surface2 border border-neutral-300 dark:border-white/15 rounded-full text-xs px-3.5 py-1.5 pr-7 text-neutral-900 dark:text-white placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-ni-rust"
+                        />
+                        {searchTerm && (
+                          <motion.button
+                            type="button"
+                            whileTap={{ scale: 0.8 }}
+                            onClick={() => setSearchTerm('')}
+                            aria-label="Clear search text"
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-900 dark:hover:text-white text-xs font-bold p-0.5 transition-colors cursor-pointer"
+                          >
+                            ✕
+                          </motion.button>
+                        )}
+                      </div>
+                    </motion.form>
+                  )}
+                </AnimatePresence>
 
-                {/* Desktop Live Product Card Dropdown List */}
-                {isSearchOpen && searchTerm.trim().length > 0 && (
-                  <div
-                    className="absolute top-full right-0 mt-3 w-80 sm:w-96 bg-white dark:bg-ni-surface border border-neutral-200 dark:border-white/15 rounded-2xl shadow-xl overflow-hidden z-[100] flex flex-col"
-                    role="listbox"
-                  >
+                {/* Desktop Live Product Card Dropdown List — Pose to Pose */}
+                <AnimatePresence>
+                  {isSearchOpen && searchTerm.trim().length > 0 && (
+                    <motion.div
+                      key="desktop-search-dropdown"
+                      initial={{ opacity: 0, y: -10, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -8, scale: 0.97 }}
+                      transition={{ duration: 0.2, ease: EASE.editorial }}
+                      style={{ transformOrigin: 'top right' }}
+                      className="absolute top-full right-0 mt-3 w-80 sm:w-96 bg-white dark:bg-ni-surface border border-neutral-200 dark:border-white/15 rounded-2xl shadow-xl overflow-hidden z-[100] flex flex-col"
+                      role="listbox"
+                    >
                     {/* Header */}
                     <div className="px-4 py-3 bg-neutral-50 dark:bg-white/[0.04] border-b border-neutral-200/60 dark:border-white/10 flex items-center justify-between">
                       <span className="font-body text-xs font-medium text-neutral-600 dark:text-neutral-300">
@@ -347,94 +390,148 @@ export default function Navbar() {
                       <button
                         type="button"
                         onClick={() => handleViewAllResults()}
-                        className="w-full py-2.5 px-4 text-center font-body text-xs font-semibold text-ni-rust hover:bg-ni-rust/10 border-t border-neutral-200/60 dark:border-white/10 transition-colors"
+                        className="w-full py-2.5 px-4 text-center font-body text-xs font-semibold text-ni-rust hover:bg-ni-rust/10 border-t border-neutral-200/60 dark:border-white/10 transition-colors cursor-pointer"
                       >
                         View all {matchingProducts.length} results
                       </button>
                     )}
-                  </div>
-                )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
 
               {/* Theme Toggle */}
               <ThemeToggle />
 
-              {/* Single Unified Cart CTA */}
-              <button
-                type="button"
-                onClick={() => {
-                  if (typeof window !== 'undefined') {
-                    window.dispatchEvent(new CustomEvent('open-sample-basket'))
-                  }
-                }}
-                className="inline-flex items-center justify-center gap-2 font-heading text-xs font-semibold px-4 py-2 rounded-full bg-ni-rust text-white shadow-sm hover:bg-ni-rust-lt hover:shadow-md transition-colors duration-200 whitespace-nowrap cursor-pointer btn-press motion-safe:hover:-translate-y-0.5"
-                title={mounted && totalItems > 0 ? `View Cart (${totalItems} items)` : 'View Cart'}
-              >
-                <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <circle cx="8" cy="21" r="1" fill="currentColor"/>
-                  <circle cx="19" cy="21" r="1" fill="currentColor"/>
-                  <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
-                </svg>
-                <span>Cart</span>
-                {mounted && totalItems > 0 && (
-                  <span className="w-5 h-5 rounded-full bg-white text-ni-rust text-[10px] font-bold flex items-center justify-center shadow-xs">
-                    {totalItems}
-                  </span>
+              {/* Single Unified Cart CTA — Arc Target + Squash Landing + Exaggerated Impact Ring */}
+              <div className="relative">
+                {cartImpactKey > 0 && (
+                  <span
+                    key={`nav-ring-${cartImpactKey}`}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 rounded-full ni-impact-ring border-2"
+                    style={{ borderColor: impactColor }}
+                  />
                 )}
-              </button>
+                <button
+                  key={`nav-cart-btn-${cartImpactKey}`}
+                  type="button"
+                  data-cart-target="navbar"
+                  onClick={() => {
+                    if (typeof window !== 'undefined') {
+                      window.dispatchEvent(new CustomEvent('open-sample-basket'))
+                    }
+                  }}
+                  className={`inline-flex items-center justify-center gap-2 font-heading text-xs font-semibold px-4 py-2 rounded-full bg-ni-rust text-white shadow-sm hover:bg-ni-rust-lt hover:shadow-md transition-[background-color,box-shadow] duration-150 whitespace-nowrap cursor-pointer btn-press motion-safe:hover:-translate-y-0.5 ${
+                    cartImpactKey > 0 ? 'ni-squash-land' : ''
+                  }`}
+                  title={mounted && totalItems > 0 ? `View Cart (${totalItems} items)` : 'View Cart'}
+                >
+                  <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="8" cy="21" r="1" fill="currentColor"/>
+                    <circle cx="19" cy="21" r="1" fill="currentColor"/>
+                    <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+                  </svg>
+                  <span>Cart</span>
+                  {mounted && totalItems > 0 && (
+                    <span
+                      key={`nav-count-${totalItems}-${cartImpactKey}`}
+                      className="w-5 h-5 rounded-full bg-white text-ni-rust text-[10px] font-bold flex items-center justify-center shadow-xs tabular-nums ni-badge-pop"
+                    >
+                      {totalItems}
+                    </span>
+                  )}
+                </button>
+              </div>
             </div>
 
             {/* Mobile Actions & Hamburger */}
             <div className="md:hidden flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  if (typeof window !== 'undefined') {
-                    window.dispatchEvent(new CustomEvent('open-sample-basket'))
-                  }
-                }}
-                className="flex items-center justify-center min-w-[36px] h-9 px-2 rounded-full bg-ni-rust/10 text-ni-rust border border-ni-rust/30 cursor-pointer btn-press"
-                title="Open Cart"
-                aria-label={mounted && totalItems > 0 ? `Cart (${totalItems} items)` : 'Cart'}
-              >
-                <svg className="w-4 h-4 text-ni-rust" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <circle cx="8" cy="21" r="1" fill="currentColor"/>
-                  <circle cx="19" cy="21" r="1" fill="currentColor"/>
-                  <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
-                </svg>
-                {mounted && totalItems > 0 && (
-                  <span className="ml-1 text-xs font-black">{totalItems}</span>
+              <div className="relative">
+                {cartImpactKey > 0 && (
+                  <span
+                    key={`mob-ring-${cartImpactKey}`}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 rounded-full ni-impact-ring border-2"
+                    style={{ borderColor: impactColor }}
+                  />
                 )}
-              </button>
+                <button
+                  key={`mob-cart-btn-${cartImpactKey}`}
+                  type="button"
+                  data-cart-target="navbar"
+                  onClick={() => {
+                    if (typeof window !== 'undefined') {
+                      window.dispatchEvent(new CustomEvent('open-sample-basket'))
+                    }
+                  }}
+                  className={`flex items-center justify-center min-w-[36px] h-9 px-2 rounded-full bg-ni-rust/10 text-ni-rust border border-ni-rust/30 cursor-pointer btn-press ${
+                    cartImpactKey > 0 ? 'ni-squash-land' : ''
+                  }`}
+                  title="Open Cart"
+                  aria-label={mounted && totalItems > 0 ? `Cart (${totalItems} items)` : 'Cart'}
+                >
+                  <svg className="w-4 h-4 text-ni-rust" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="8" cy="21" r="1" fill="currentColor"/>
+                    <circle cx="19" cy="21" r="1" fill="currentColor"/>
+                    <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+                  </svg>
+                  {mounted && totalItems > 0 && (
+                    <span
+                      key={`mob-count-${totalItems}-${cartImpactKey}`}
+                      className="ml-1 text-xs font-black tabular-nums ni-badge-pop inline-block"
+                    >
+                      {totalItems}
+                    </span>
+                  )}
+                </button>
+              </div>
 
               <ThemeToggle />
 
-              <button
+              <motion.button
+                type="button"
+                whileTap={{ scaleX: 1.08, scaleY: 0.88 }}
+                transition={{ duration: 0.1, ease: EASE.snappy }}
                 onClick={() => setMobileOpen((prev) => !prev)}
-                className="p-2 text-neutral-900 dark:text-white hover:bg-neutral-100 dark:hover:bg-white/10 rounded-full transition-colors"
+                className="p-2 text-neutral-900 dark:text-white hover:bg-neutral-100 dark:hover:bg-white/10 rounded-full transition-colors cursor-pointer"
                 aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'}
               >
-                <svg className="w-6 h-6 stroke-current" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                <motion.svg
+                  animate={{ rotate: mobileOpen ? 90 : 0 }}
+                  transition={SPRING.follow}
+                  className="w-6 h-6 stroke-current"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                >
                   {mobileOpen ? (
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                   ) : (
                     <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
                   )}
-                </svg>
-              </button>
+                </motion.svg>
+              </motion.button>
             </div>
 
           </div>
         </div>
       </header>
 
-      {/* Mobile Menu Overlay Drawer */}
-      <div
-        id="mobile-menu"
-        className={`md:hidden fixed inset-x-0 top-[72px] z-40 bg-white/98 dark:bg-neutral-900/98 backdrop-blur-2xl border-b border-neutral-200 dark:border-neutral-800 p-6 transition-[opacity,transform] duration-300 shadow-2xl ${
-          mobileOpen ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 -translate-y-4 pointer-events-none'
-        }`}
-      >
+      {/* Mobile Menu Overlay Drawer — Pose to Pose + Follow Through */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            key="mobile-menu-drawer"
+            id="mobile-menu"
+            initial={{ opacity: 0, y: -18, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -14, scale: 0.97 }}
+            transition={{ duration: 0.26, ease: EASE.editorial }}
+            style={{ transformOrigin: 'top center' }}
+            className="md:hidden fixed inset-x-0 top-[72px] z-40 bg-white/95 dark:bg-neutral-900/95 backdrop-blur-2xl border-b border-neutral-200 dark:border-neutral-800 p-6 shadow-2xl"
+          >
         <div className="max-w-md mx-auto space-y-5">
           {/* Mobile Search Input & Dropdown */}
           <div ref={mobileSearchContainerRef} className="relative">
@@ -528,22 +625,28 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Navigation Links */}
+          {/* Navigation Links — Staggered Follow Through */}
           <nav className="flex flex-col space-y-2">
-            {NAV_LINKS.map((link) => {
+            {NAV_LINKS.map((link, idx) => {
               const isActive = pathname === link.href
               return (
-                <Link
+                <motion.div
                   key={link.href}
-                  href={link.href}
-                  className={`flex items-center justify-between px-5 py-3 rounded-xl font-body text-sm font-semibold transition-colors ${
-                    isActive
-                      ? 'bg-ni-rust text-white shadow-sm'
-                      : 'text-neutral-900 dark:text-white bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700'
-                  }`}
+                  initial={{ opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.24, delay: 0.04 + idx * 0.035, ease: EASE.editorial }}
                 >
-                  <span>{link.label}</span>
-                </Link>
+                  <Link
+                    href={link.href}
+                    className={`flex items-center justify-between px-5 py-3 rounded-xl font-body text-sm font-semibold transition-colors btn-press ${
+                      isActive
+                        ? 'bg-ni-rust text-white shadow-sm'
+                        : 'text-neutral-900 dark:text-white bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700'
+                    }`}
+                  >
+                    <span>{link.label}</span>
+                  </Link>
+                </motion.div>
               )
             })}
           </nav>
@@ -562,8 +665,10 @@ export default function Navbar() {
             <span>View Cart &amp; Inquiry</span>
             {mounted && totalItems > 0 && <span>({totalItems})</span>}
           </button>
-        </div>
-      </div>
+          </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   )
 }

@@ -2,6 +2,8 @@
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import Image from "next/image";
+import { motion, AnimatePresence } from "motion/react";
+import { EASE, SPRING } from "../lib/motion";
 
 // ============================================================================
 // LUXURY BESPOKE SVG VECTOR ICONS
@@ -738,8 +740,17 @@ export default function ChatWidget() {
 
   return (
     <div ref={widgetRef} className="fixed bottom-5 right-5 z-[1000] font-body flex flex-col items-end selection:bg-[#BC4B20]/20">
+      <AnimatePresence>
       {isOpen && (
-        <div className="w-[calc(100vw-2rem)] sm:w-[430px] h-[620px] max-h-[86vh] bg-white dark:bg-[#151210] border border-[#E2D8C7] dark:border-[#352C24] rounded-3xl shadow-[0_20px_60px_-10px_rgba(0,0,0,0.35)] flex flex-col mb-3.5 overflow-hidden transition-all animate-in fade-in zoom-in-95 duration-200 font-body">
+        <motion.div
+          key="nectar-chat-window"
+          initial={{ opacity: 0, scale: 0.84, y: 24, rotate: 1.2 }}
+          animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
+          exit={{ opacity: 0, scale: 0.88, y: 18, rotate: 0.8 }}
+          transition={{ duration: 0.32, ease: EASE.editorial }}
+          style={{ transformOrigin: "bottom right" }}
+          className="w-[calc(100vw-2rem)] sm:w-[430px] h-[620px] max-h-[86vh] bg-white dark:bg-[#151210] border border-[#E2D8C7] dark:border-[#352C24] rounded-3xl shadow-[0_20px_60px_-10px_rgba(0,0,0,0.35)] flex flex-col mb-3.5 overflow-hidden font-body"
+        >
           {/* ================================================================ */}
           {/* 100% OPAQUE EXECUTIVE HEADER WITH SPACIOUS PADDING */}
           {/* ================================================================ */}
@@ -805,10 +816,14 @@ export default function ChatWidget() {
             }}
           >
             {messages.map((m, i) => (
-              <div
+              <motion.div
                 key={i}
                 id={`chat-msg-${i}`}
-                className={`flex flex-col ${m.role === "user" ? "items-end" : "items-start"} group/msg transition-all w-full`}
+                initial={{ opacity: 0, y: 14, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ duration: 0.28, ease: EASE.editorial }}
+                style={{ transformOrigin: m.role === "user" ? "right bottom" : "left bottom" }}
+                className={`flex flex-col ${m.role === "user" ? "items-end" : "items-start"} group/msg w-full`}
               >
                 {/* Message Bubble with Generous Outer Margins */}
                 <div
@@ -854,7 +869,7 @@ export default function ChatWidget() {
                     </button>
                   </div>
                 )}
-              </div>
+              </motion.div>
             ))}
 
             {/* Elegant Minimalist Thinking Indicator */}
@@ -880,19 +895,24 @@ export default function ChatWidget() {
                 </div>
                 <div className="flex flex-col gap-1.5">
                   {EXECUTIVE_STARTERS.map((item, idx) => (
-                    <button
+                    <motion.button
                       key={idx}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.26, delay: 0.04 + idx * 0.04, ease: EASE.editorial }}
+                      whileHover={{ x: 3 }}
+                      whileTap={{ scaleX: 1.02, scaleY: 0.96 }}
                       onClick={() => submitMessage(item.query)}
-                      className="w-full text-left px-3.5 py-2.5 sm:py-3 rounded-xl bg-white dark:bg-[#1E1916] hover:bg-[#F2ECE1] dark:hover:bg-[#28221D] border border-[#E5DBCA] dark:border-[#382E26] text-neutral-800 dark:text-neutral-200 text-[13px] sm:text-[13.5px] font-medium font-body transition-all active:scale-[0.99] shadow-2xs cursor-pointer flex items-center justify-between group"
+                      className="w-full text-left px-3.5 py-2.5 sm:py-3 rounded-xl bg-white dark:bg-[#1E1916] hover:bg-[#F2ECE1] dark:hover:bg-[#28221D] border border-[#E5DBCA] dark:border-[#382E26] text-neutral-800 dark:text-neutral-200 text-[13px] sm:text-[13.5px] font-medium font-body transition-colors shadow-2xs cursor-pointer flex items-center justify-between group"
                     >
                       <span className="flex items-center gap-2.5 group-hover:text-[#BC4B20] transition-colors">
-                        <span className="text-base shrink-0 select-none">{item.icon}</span>
+                        <span className="text-base shrink-0 select-none transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6">{item.icon}</span>
                         <span>{item.label}</span>
                       </span>
-                      <span className="text-neutral-400 dark:text-neutral-500 group-hover:text-[#BC4B20] group-hover:translate-x-1 transition-all text-sm font-semibold shrink-0 ml-2">
+                      <span className="text-neutral-400 dark:text-neutral-500 group-hover:text-[#BC4B20] group-hover:translate-x-1 transition-transform duration-200 text-sm font-semibold shrink-0 ml-2">
                         →
                       </span>
-                    </button>
+                    </motion.button>
                   ))}
                 </div>
               </div>
@@ -962,23 +982,26 @@ export default function ChatWidget() {
                 style={{ minHeight: "20px", maxHeight: "96px", outline: "none", border: "none", boxShadow: "none", lineHeight: "20px" }}
               />
 
-              {/* Modern Action Send Button — Leveled & Vertically Centered */}
-              <button
+              {/* Modern Action Send Button — Anticipation + Launch */}
+              <motion.button
                 type="button"
+                whileHover={!(isSending || !input.trim()) ? { scale: 1.08, y: -1 } : undefined}
+                whileTap={!(isSending || !input.trim()) ? { scaleX: 1.1, scaleY: 0.86, y: 2 } : undefined}
+                transition={SPRING.snappy}
                 onClick={(e) => {
                   e.stopPropagation();
                   submitMessage(input);
                 }}
                 disabled={isSending || !input.trim()}
                 aria-label="Send inquiry"
-                className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all cursor-pointer shrink-0 ${
+                className={`w-8 h-8 rounded-xl flex items-center justify-center transition-[opacity,background-color,box-shadow] cursor-pointer shrink-0 ${
                   isSending || !input.trim()
                     ? "opacity-30 cursor-not-allowed text-neutral-400 bg-neutral-200/50 dark:bg-neutral-800"
-                    : "bg-gradient-to-r from-[#BC4B20] to-[#CF562A] text-white shadow-[0_2px_8px_rgba(188,75,32,0.35)] hover:shadow-[0_4px_12px_rgba(188,75,32,0.45)] hover:scale-105 active:scale-95"
+                    : "bg-gradient-to-r from-[#BC4B20] to-[#CF562A] text-white shadow-[0_2px_8px_rgba(188,75,32,0.35)] hover:shadow-[0_4px_12px_rgba(188,75,32,0.45)]"
                 }`}
               >
                 <IconSend className="w-4 h-4" />
-              </button>
+              </motion.button>
             </div>
 
             {/* Micro-footer */}
@@ -987,30 +1010,54 @@ export default function ChatWidget() {
               <span className="font-heading font-semibold text-neutral-500 dark:text-neutral-400">Nectar Ingredients · B2B</span>
             </div>
           </div>
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
-      {/* Prominent Executive Floating Launcher Button (60px x 60px) */}
-      <button
+      {/* Prominent Executive Floating Launcher Button (60px x 60px) — Squash & Stretch + Arc Swap */}
+      <motion.button
+        type="button"
         onClick={() => setIsOpen((v) => !v)}
         aria-label={isOpen ? "Close advisory chat" : "Open advisory chat"}
-        style={{ width: "60px", height: "60px" }}
-        className="group relative rounded-full bg-gradient-to-br from-[#C95328] via-[#BC4B20] to-[#9C3A14] text-white border-2 border-white/40 dark:border-white/20 flex items-center justify-center shadow-[0_12px_40px_rgba(188,75,32,0.5)] hover:scale-105 active:scale-95 transition-all cursor-pointer touch-manipulation shrink-0"
+        style={{ width: "60px", height: "60px", transformOrigin: "center bottom" }}
+        whileHover={{ scale: 1.08, y: -3, transition: SPRING.follow }}
+        whileTap={{ scaleX: 1.12, scaleY: 0.86, y: 2, transition: { duration: 0.09, ease: EASE.snappy } }}
+        className="group relative rounded-full bg-gradient-to-br from-[#C95328] via-[#BC4B20] to-[#9C3A14] text-white border-2 border-white/40 dark:border-white/20 flex items-center justify-center shadow-[0_12px_40px_rgba(188,75,32,0.5)] cursor-pointer touch-manipulation shrink-0"
       >
-        {isOpen ? (
-          <IconClose className="w-6 h-6 transition-transform group-hover:rotate-90 duration-200" />
-        ) : (
-          <IconLuxuryChat className="w-7 h-7 transition-transform group-hover:scale-110 duration-200" />
-        )}
+        <AnimatePresence mode="wait" initial={false}>
+          {isOpen ? (
+            <motion.span
+              key="chat-close-icon"
+              initial={{ opacity: 0, rotate: -90, scale: 0.5 }}
+              animate={{ opacity: 1, rotate: 0, scale: 1 }}
+              exit={{ opacity: 0, rotate: 90, scale: 0.5 }}
+              transition={{ duration: 0.22, ease: EASE.editorial }}
+              className="flex items-center justify-center"
+            >
+              <IconClose className="w-6 h-6 transition-transform group-hover:rotate-90 duration-200" />
+            </motion.span>
+          ) : (
+            <motion.span
+              key="chat-open-icon"
+              initial={{ opacity: 0, rotate: 45, scale: 0.5 }}
+              animate={{ opacity: 1, rotate: 0, scale: 1 }}
+              exit={{ opacity: 0, rotate: -45, scale: 0.5 }}
+              transition={{ duration: 0.22, ease: EASE.editorial }}
+              className="flex items-center justify-center"
+            >
+              <IconLuxuryChat className="w-7 h-7 transition-transform group-hover:scale-110 group-hover:-rotate-6 duration-200" />
+            </motion.span>
+          )}
+        </AnimatePresence>
 
         {/* Live status dot */}
         {!isOpen && (
-          <span className="absolute 0 right-0 flex h-4 w-4">
+          <span className="absolute top-0 right-0 flex h-4 w-4">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
             <span className="relative inline-flex rounded-full h-4 w-4 bg-emerald-500 border-2 border-white dark:border-[#151210]" />
           </span>
         )}
-      </button>
+      </motion.button>
     </div>
   );
 }

@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nectar Ingredients — Gallery Curtain Reveal</title>
+
+  <!-- Google Fonts matching Nectar Ingredients -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            fraunces: ['Fraunces', 'Georgia', 'serif'],
+            body: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- GSAP CDN + CustomEase -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/CustomEase.min.js"></script>
+</head>
+<body class="bg-[#12100E] text-[#F5F0E8] antialiased overflow-hidden font-body">
+
+  <!-- Inline SVG tactile grain (subtle matte plaster / cotton rag feel) -->
+  <svg class="absolute h-0 w-0" aria-hidden="true">
+    <defs>
+      <filter id="ni-gallery-grain">
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency="0.72"
+          numOctaves="2"
+          stitchTiles="stitch"
+        />
+        <feColorMatrix type="saturate" values="0" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- QUIET-LUXURY GALLERY THRESHOLD PRELOADER                            -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <div
+    id="curtain-preloader"
+    class="fixed inset-0 z-[9999] overflow-hidden touch-none select-none pointer-events-auto"
+    aria-hidden="true"
+  >
+    <!-- Volumetric warm daylight glow visible right through the parting seam -->
+    <div
+      id="crevice-light"
+      class="pointer-events-none absolute inset-0 opacity-0"
+      style="background: radial-gradient(ellipse 36% 78% at 50% 50%, rgba(253,230,138,0.42) 0%, rgba(188,75,32,0.18) 42%, rgba(26,26,26,0) 76%);"
+    ></div>
+
+    <!-- Tailored secondary dark-umber inner lining (real door thickness) -->
+    <div
+      id="lining-left"
+      class="absolute inset-y-0 left-0 w-1/2 will-change-transform"
+      style="
+        background: linear-gradient(90deg, #12100E 0%, #1F1611 82%, #2D1A11 100%);
+        box-shadow: 22px 0 64px rgba(0, 0, 0, 0.72);
+      "
+    >
+      <div
+        class="absolute inset-y-0 right-0 w-px"
+        style="background: linear-gradient(to bottom, transparent 0%, rgba(212,160,23,0.42) 30%, rgba(253,230,138,0.65) 50%, rgba(212,160,23,0.42) 70%, transparent 100%);"
+      ></div>
+    </div>
+
+    <div
+      id="lining-right"
+      class="absolute inset-y-0 right-0 w-1/2 will-change-transform"
+      style="
+        background: linear-gradient(270deg, #12100E 0%, #1F1611 82%, #2D1A11 100%);
+        box-shadow: -22px 0 64px rgba(0, 0, 0, 0.72);
+      "
+    >
+      <div
+        class="absolute inset-y-0 left-0 w-px"
+        style="background: linear-gradient(to bottom, transparent 0%, rgba(212,160,23,0.42) 30%, rgba(253,230,138,0.65) 50%, rgba(212,160,23,0.42) 70%, transparent 100%);"
+      ></div>
+    </div>
+
+    <!-- Primary Left Panel (#1A1A1A matte architectural panel) -->
+    <div
+      id="curtain-left"
+      class="absolute inset-y-0 left-0 w-1/2 overflow-hidden bg-[#1A1A1A] will-change-transform"
+      style="box-shadow: 14px 0 56px rgba(0, 0, 0, 0.75), inset -1px 0 0 rgba(253, 230, 138, 0.14);"
+    >
+      <div
+        class="pointer-events-none absolute inset-0"
+        style="background: radial-gradient(ellipse 95% 75% at 100% 38%, rgba(253,230,138,0.055) 0%, rgba(188,75,32,0.025) 38%, rgba(0,0,0,0.34) 100%);"
+      ></div>
+      <div
+        class="pointer-events-none absolute inset-0 opacity-[0.036] mix-blend-overlay"
+        style="filter: url(#ni-gallery-grain);"
+      ></div>
+      <div
+        id="frame-left"
+        class="pointer-events-none absolute inset-y-4 left-4 right-0 border-y border-l border-[#F5F0E8]/[0.09] opacity-0 sm:inset-y-7 sm:left-7"
+      ></div>
+      <div
+        class="pointer-events-none absolute inset-y-0 right-0 w-px"
+        style="background: linear-gradient(to bottom, transparent 0%, rgba(224,180,115,0.22) 25%, rgba(253,230,138,0.38) 50%, rgba(224,180,115,0.22) 75%, transparent 100%);"
+      ></div>
+    </div>
+
+    <!-- Primary Right Panel (#1A1A1A matte architectural panel) -->
+    <div
+      id="curtain-right"
+      class="absolute inset-y-0 right-0 w-1/2 overflow-hidden bg-[#1A1A1A] will-change-transform"
+      style="box-shadow: -14px 0 56px rgba(0, 0, 0, 0.75), inset 1px 0 0 rgba(253, 230, 138, 0.14);"
+    >
+      <div
+        class="pointer-events-none absolute inset-0"
+        style="background: radial-gradient(ellipse 95% 75% at 0% 38%, rgba(253,230,138,0.055) 0%, rgba(188,75,32,0.025) 38%, rgba(0,0,0,0.34) 100%);"
+      ></div>
+      <div
+        class="pointer-events-none absolute inset-0 opacity-[0.036] mix-blend-overlay"
+        style="filter: url(#ni-gallery-grain);"
+      ></div>
+      <div
+        id="frame-right"
+        class="pointer-events-none absolute inset-y-4 left-0 right-4 border-y border-r border-[#F5F0E8]/[0.09] opacity-0 sm:inset-y-7 sm:right-7"
+      ></div>
+      <div
+        class="pointer-events-none absolute inset-y-0 left-0 w-px"
+        style="background: linear-gradient(to bottom, transparent 0%, rgba(224,180,115,0.22) 25%, rgba(253,230,138,0.38) 50%, rgba(224,180,115,0.22) 75%, transparent 100%);"
+      ></div>
+    </div>
+
+    <!-- Subtle Overhead Gallery Dust Motes Canvas -->
+    <canvas id="motes-canvas" class="pointer-events-none absolute inset-0 z-10"></canvas>
+
+    <!-- Center Seam Light Beam (ignites delicately right before doors unlatch) -->
+    <div
+      id="seam-beam"
+      class="pointer-events-none absolute inset-y-0 left-1/2 z-[15] w-px -translate-x-1/2 opacity-0"
+      style="
+        background: linear-gradient(to bottom, transparent 4%, rgba(253,230,138,0.55) 28%, rgba(255,250,235,0.95) 50%, rgba(212,160,23,0.55) 72%, transparent 96%);
+        box-shadow: 0 0 22px rgba(253, 230, 138, 0.5);
+      "
+    ></div>
+
+    <!-- Brushed-Brass Diamond Clasps -->
+    <div
+      id="clasp-top"
+      class="pointer-events-none absolute left-1/2 top-4 z-[16] h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rotate-45 bg-[#E0B473]/80 opacity-0 sm:top-7"
+    ></div>
+    <div
+      id="clasp-bottom"
+      class="pointer-events-none absolute bottom-4 left-1/2 z-[16] h-1.5 w-1.5 -translate-x-1/2 translate-y-1/2 rotate-45 bg-[#E0B473]/80 opacity-0 sm:bottom-7"
+    ></div>
+
+    <!-- Center Focal Stage: Uploaded Logo Dead-Center Vertically & Horizontally -->
+    <div
+      id="center-stage"
+      class="pointer-events-none absolute inset-0 z-20 flex items-center justify-center"
+    >
+      <div class="relative flex items-center justify-center">
+        <!-- Warm gallery halo behind logo -->
+        <div
+          id="logo-halo"
+          class="pointer-events-none absolute h-[200px] w-[200px] rounded-full opacity-0 blur-3xl md:h-[300px] md:w-[300px]"
+          style="background: radial-gradient(circle, rgba(212,160,23,0.20) 0%, rgba(188,75,32,0.14) 44%, transparent 74%);"
+        ></div>
+
+        <!-- Exact 80px mobile / 120px desktop logo container -->
+        <div
+          id="logo-wrap"
+          class="relative h-[80px] w-[80px] opacity-0 md:h-[120px] md:w-[120px]"
+          style="filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.7));"
+        >
+          <img
+            id="curtain-logo"
+            src="./Nectar_Logo.png"
+            alt="Nectar Ingredients"
+            class="h-full w-full object-contain"
+            draggable="false"
+          />
+
+          <!-- Precision pixel-masked foil sheen rolling exclusively across the logo -->
+          <div
+            class="pointer-events-none absolute inset-0 overflow-hidden"
+            style="
+              -webkit-mask-image: url('./Nectar_Logo.png');
+              mask-image: url('./Nectar_Logo.png');
+              -webkit-mask-size: contain;
+              mask-size: contain;
+              -webkit-mask-repeat: no-repeat;
+              mask-repeat: no-repeat;
+              -webkit-mask-position: center;
+              mask-position: center;
+            "
+          >
+            <div
+              id="logo-sheen"
+              class="h-full w-full"
+              style="background: linear-gradient(112deg, transparent 28%, rgba(255,248,225,0.68) 49%, rgba(255,255,255,0.25) 54%, transparent 72%);"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Quiet luxury brand lockup tucked below the exact center mark -->
+        <div class="absolute top-full mt-5 flex flex-col items-center md:mt-7">
+          <div class="overflow-hidden px-2">
+            <span
+              id="brand-wordmark"
+              class="block font-fraunces italic font-normal leading-none tracking-[0.04em] text-[#F5F0E8] opacity-0"
+              style="font-size: clamp(1.35rem, 2.3vw, 1.95rem);"
+            >
+              Nectar
+            </span>
+          </div>
+          <div
+            id="brand-divider"
+            class="my-2.5 h-px w-8 bg-gradient-to-r from-transparent via-[#E0B473]/75 to-transparent opacity-0"
+          ></div>
+          <span
+            id="brand-sublabel"
+            class="font-mono text-[8.5px] uppercase tracking-[0.42em] text-[#FDE68A]/65 opacity-0 md:text-[9.5px]"
+          >
+            Ingredients
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Discreet Quiet-Luxury Progress Counter & Center-Out Hairline -->
+    <div
+      id="bottom-bar-wrap"
+      class="pointer-events-none absolute inset-x-0 bottom-9 z-20 flex flex-col items-center gap-2.5 opacity-0 sm:bottom-12"
+    >
+      <span
+        id="progress-counter"
+        class="font-fraunces italic text-[13px] tracking-[0.14em] text-[#F5F0E8]/55 tabular-nums sm:text-[14px]"
+      >00</span>
+      <div class="relative h-px w-28 overflow-hidden bg-[#F5F0E8]/[0.12] sm:w-36">
+        <div
+          id="bottom-bar"
+          class="h-full w-full"
+          style="background: linear-gradient(90deg, transparent 0%, #BC4B20 22%, #FDE68A 50%, #BC4B20 78%, transparent 100%);"
+        ></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- MAIN WEBSITE CONTENT (Matches real Nectar Ingredients Hero)         -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <main id="main-content" class="min-h-screen opacity-0">
+    <section class="relative flex min-h-screen flex-col justify-end overflow-hidden bg-black">
+      <!-- Real Hero Photography -->
+      <div class="absolute inset-0 pointer-events-none">
+        <img
+          src="./Images/hero-powder-flatlay.jpg"
+          alt="Pure dehydrated ingredient powders flat-lay"
+          class="h-full w-full object-cover object-center"
+        />
+        <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-black/30"></div>
+        <div class="absolute inset-0 bg-black/20"></div>
+      </div>
+
+      <div class="relative z-10 mx-auto w-full max-w-7xl px-6 pb-16 pt-32 sm:px-10 sm:pb-20">
+        <div class="max-w-3xl">
+          <p class="mb-5 inline-flex items-center gap-2 font-body text-xs font-medium uppercase tracking-[0.1em] text-amber-200/95">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#BC4B20]"></span>
+            <span>Surendranagar, Gujarat · Est. 2021</span>
+          </p>
+          <h1 class="font-fraunces text-4xl font-semibold leading-[1.05] tracking-[-0.025em] text-white sm:text-6xl lg:text-[4.25rem]">
+            <span class="italic font-medium text-amber-200">Pure Nectar</span> Ingredients.
+            <br />
+            Whole produce, dried right.
+          </h1>
+          <p class="mt-6 max-w-xl text-base leading-relaxed text-neutral-200 sm:text-lg">
+            Dehydrated vegetable, fruit, and spice powders milled in Surendranagar for food brands and commercial kitchens. One ingredient per bag.
+          </p>
+          <button
+            id="replay-btn"
+            type="button"
+            class="mt-9 inline-flex items-center gap-2.5 rounded-full border border-[#FDE68A]/35 bg-[#1A1A1A]/70 px-7 py-3.5 font-mono text-[10.5px] uppercase tracking-[0.24em] text-[#FDE68A] backdrop-blur-md transition hover:border-[#FDE68A]/70 hover:bg-[#BC4B20] hover:text-white"
+          >
+            Replay Threshold Reveal
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="flex min-h-[65vh] items-center justify-center border-t border-white/10 bg-[#1A1A1A] px-6 text-center">
+      <div class="max-w-lg">
+        <p class="font-mono text-[10px] uppercase tracking-[0.34em] text-[#E0B473]/75">Scrolling Restored</p>
+        <h2 class="mt-4 font-fraunces italic text-3xl font-light text-[#F5F0E8] md:text-4xl">
+          First impressions linger.
+        </h2>
+        <p class="mt-4 text-sm leading-relaxed text-neutral-400">
+          All scroll locks and overlay pointers clear the instant the architectural panels part.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    gsap.registerPlugin(CustomEase);
+    CustomEase.create('curtainEase', '0.77, 0, 0.175, 1');
+    CustomEase.create('liningTrail', '0.73, 0, 0.14, 1');
+
+    const MOTE_COLORS = ['#FDE68A', '#F5E6C8', '#E0B473', '#D4A017', '#F5F0E8'];
+    let activeRaf = 0;
+    let activeTimeline = null;
+    let resizeHandler = null;
+
+    function playGalleryThreshold() {
+      const preloader = document.getElementById('curtain-preloader');
+      const canvas = document.getElementById('motes-canvas');
+      const pCtx = canvas.getContext('2d');
+      const creviceLight = document.getElementById('crevice-light');
+      const leftLining = document.getElementById('lining-left');
+      const rightLining = document.getElementById('lining-right');
+      const leftPanel = document.getElementById('curtain-left');
+      const rightPanel = document.getElementById('curtain-right');
+      const leftFrame = document.getElementById('frame-left');
+      const rightFrame = document.getElementById('frame-right');
+      const topClasp = document.getElementById('clasp-top');
+      const bottomClasp = document.getElementById('clasp-bottom');
+      const seamBeam = document.getElementById('seam-beam');
+      const centerStage = document.getElementById('center-stage');
+      const logoHalo = document.getElementById('logo-halo');
+      const logoWrap = document.getElementById('logo-wrap');
+      const logoImg = document.getElementById('curtain-logo');
+      const logoSheen = document.getElementById('logo-sheen');
+      const wordmark = document.getElementById('brand-wordmark');
+      const divider = document.getElementById('brand-divider');
+      const sublabel = document.getElementById('brand-sublabel');
+      const bottomBarWrap = document.getElementById('bottom-bar-wrap');
+      const bottomBar = document.getElementById('bottom-bar');
+      const counterEl = document.getElementById('progress-counter');
+      const mainContent = document.getElementById('main-content');
+
+      if (activeRaf) cancelAnimationFrame(activeRaf);
+      if (activeTimeline) activeTimeline.kill();
+      if (resizeHandler) window.removeEventListener('resize', resizeHandler);
+
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced) {
+        preloader.style.display = 'none';
+        document.documentElement.classList.remove('overflow-hidden');
+        document.body.classList.remove('overflow-hidden');
+        gsap.set(mainContent, { opacity: 1 });
+        return;
+      }
+
+      window.scrollTo(0, 0);
+      document.documentElement.classList.add('overflow-hidden');
+      document.body.classList.add('overflow-hidden');
+      preloader.style.display = 'block';
+      preloader.style.pointerEvents = 'auto';
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let cx = width / 2;
+      const isMobile = width < 768;
+      const moteCount = isMobile ? 28 : 48;
+      const motes = [];
+      const sim = { phase: 'calm', globalAlpha: 0 };
+
+      function seedMotes() {
+        motes.length = 0;
+        const coneSpreadX = isMobile ? width * 0.42 : width * 0.34;
+        for (let i = 0; i < moteCount; i++) {
+          const depth = 0.4 + Math.random() * 0.8;
+          motes.push({
+            x: cx + (Math.random() - 0.5) * 2 * coneSpreadX * (0.4 + Math.random() * 0.85),
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.14 * depth,
+            vy: (-0.12 - Math.random() * 0.24) * depth,
+            size: (0.55 + Math.random() * 1.15) * depth,
+            alpha: 0,
+            baseAlpha: (0.14 + Math.random() * 0.32) * depth,
+            phase: Math.random() * Math.PI * 2,
+            color: MOTE_COLORS[Math.floor(Math.random() * MOTE_COLORS.length)],
+            depth,
+          });
+        }
+      }
+
+      resizeHandler = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        cx = width / 2;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+
+      resizeHandler();
+      seedMotes();
+      window.addEventListener('resize', resizeHandler);
+
+      let lastTime = performance.now();
+      function renderMotes(now) {
+        const dt = Math.min((now - lastTime) / 16.6667, 2.5);
+        lastTime = now;
+        pCtx.clearRect(0, 0, width, height);
+
+        if (sim.globalAlpha > 0.01) {
+          const coneGrad = pCtx.createRadialGradient(
+            cx, height * 0.08, 10,
+            cx, height * 0.42, Math.max(width, height) * 0.52
+          );
+          coneGrad.addColorStop(0, `rgba(253, 230, 138, ${0.075 * sim.globalAlpha})`);
+          coneGrad.addColorStop(0.45, `rgba(188, 75, 32, ${0.032 * sim.globalAlpha})`);
+          coneGrad.addColorStop(1, 'rgba(26, 26, 26, 0)');
+          pCtx.fillStyle = coneGrad;
+          pCtx.fillRect(0, 0, width, height);
+        }
+
+        for (let i = 0; i < motes.length; i++) {
+          const m = motes[i];
+          if (sim.phase === 'calm') {
+            m.x += (m.vx + Math.sin(now * 0.0006 + m.phase) * 0.08) * dt;
+            m.y += m.vy * dt;
+            if (m.y < -12) m.y = height + 12;
+            const pulse = 0.68 + 0.32 * Math.sin(now * 0.0014 + m.phase);
+            m.alpha = m.baseAlpha * pulse * sim.globalAlpha;
+          } else {
+            const side = m.x < cx ? -1 : 1;
+            m.vx += side * (0.18 + 0.14 * m.depth) * dt;
+            m.x += m.vx * dt;
+            m.y += m.vy * dt;
+            m.alpha *= Math.pow(0.955, dt);
+          }
+
+          if (m.alpha <= 0.008) continue;
+          pCtx.save();
+          pCtx.globalAlpha = Math.min(1, m.alpha);
+          pCtx.fillStyle = m.color;
+          pCtx.beginPath();
+          pCtx.arc(m.x, m.y, m.size, 0, Math.PI * 2);
+          pCtx.fill();
+          pCtx.restore();
+        }
+        activeRaf = requestAnimationFrame(renderMotes);
+      }
+
+      activeRaf = requestAnimationFrame(renderMotes);
+
+      const counterState = { val: 0 };
+      counterEl.textContent = '00';
+
+      gsap.set([leftPanel, rightPanel, leftLining, rightLining], { xPercent: 0, autoAlpha: 1 });
+      gsap.set(creviceLight, { opacity: 0, scaleX: 0.25 });
+      gsap.set([leftFrame, rightFrame], { opacity: 0 });
+      gsap.set([topClasp, bottomClasp], { scale: 0, opacity: 0 });
+      gsap.set(seamBeam, { scaleY: 0, opacity: 0, transformOrigin: 'center center' });
+      gsap.set(centerStage, { opacity: 1, y: 0 });
+      gsap.set(logoWrap, { clipPath: 'inset(18% 0% 0% 0%)', opacity: 0, scale: 0.94, y: 8 });
+      gsap.set(logoImg, { opacity: 1, scale: 1 });
+      gsap.set(logoSheen, { xPercent: -135, opacity: 0.85 });
+      gsap.set(logoHalo, { opacity: 0, scale: 0.82 });
+      gsap.set(wordmark, { yPercent: 115, opacity: 0 });
+      gsap.set(divider, { scaleX: 0, opacity: 0 });
+      gsap.set(sublabel, { opacity: 0, y: 6, letterSpacing: '0.52em' });
+      gsap.set(bottomBarWrap, { opacity: 0, y: 6 });
+      gsap.set(bottomBar, { scaleX: 0, transformOrigin: 'center center' });
+      gsap.set(mainContent, { opacity: 0 });
+
+      const tl = gsap.timeline({
+        onComplete: () => {
+          cancelAnimationFrame(activeRaf);
+          window.removeEventListener('resize', resizeHandler);
+          preloader.style.display = 'none';
+        },
+      });
+      activeTimeline = tl;
+
+      // ACT I (0.00s – 0.40s): Gallery Awakening & Logo Reveal (0.4s)
+      tl.to(sim, { globalAlpha: 1, duration: 0.55, ease: 'power2.out' }, 0)
+        .to([leftFrame, rightFrame], { opacity: 1, duration: 0.65, ease: 'power2.out' }, 0.04)
+        .to([topClasp, bottomClasp], { scale: 1, opacity: 1, duration: 0.45, ease: 'power3.out' }, 0.08)
+        .to(logoHalo, { opacity: 1, scale: 1, duration: 0.55, ease: 'power2.out' }, 0)
+        .to(logoWrap, { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1, scale: 1, y: 0, duration: 0.4, ease: 'power3.out' }, 0)
+        .to(wordmark, { yPercent: 0, opacity: 1, duration: 0.48, ease: 'power3.out' }, 0.1)
+        .to(divider, { scaleX: 1, opacity: 1, duration: 0.45, ease: 'power3.out' }, 0.16)
+        .to(sublabel, { opacity: 1, y: 0, letterSpacing: '0.42em', duration: 0.45, ease: 'power2.out' }, 0.2)
+        .to(bottomBarWrap, { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' }, 0.08)
+        .to(bottomBar, { scaleX: 1, duration: 1.0, ease: 'power2.inOut' }, 0)
+        .to(counterState, {
+          val: 100,
+          duration: 1.0,
+          ease: 'power2.inOut',
+          onUpdate: () => { counterEl.textContent = String(Math.round(counterState.val)).padStart(2, '0'); },
+        }, 0)
+
+        // ACT II (0.40s – 1.00s): Poised Hold (0.6s) + Foil Sheen Sweep
+        .to(logoSheen, { xPercent: 135, duration: 0.72, ease: 'power2.inOut' }, 0.32)
+        .to(seamBeam, { scaleY: 1, opacity: 0.9, duration: 0.34, ease: 'power3.inOut' }, 0.74)
+
+        // ACT III (1.00s – 2.20s): Unlatch, Light Pour & Heavy Architectural Split
+        .addLabel('open', 1.0)
+        .add(() => {
+          sim.phase = 'open';
+          for (let i = 0; i < motes.length; i++) {
+            const m = motes[i];
+            const side = m.x < cx ? -1 : 1;
+            m.vx = side * (1.1 + Math.random() * 2.4) * m.depth;
+            m.vy += (Math.random() - 0.5) * 0.6;
+          }
+        }, 'open')
+        .to(logoImg, { opacity: 0, scale: 1.04, duration: 0.32, ease: 'power2.in' }, 'open')
+        .to(logoHalo, { opacity: 0, scale: 1.25, duration: 0.45, ease: 'power2.out' }, 'open')
+        .to(centerStage, { opacity: 0, y: -10, duration: 0.36, ease: 'power2.in' }, 'open')
+        .to(bottomBarWrap, { opacity: 0, y: 8, duration: 0.25, ease: 'power2.in' }, 'open')
+        .to([topClasp, bottomClasp], { scale: 0, opacity: 0, duration: 0.2, ease: 'power2.in' }, 'open')
+        .to(seamBeam, { opacity: 0, duration: 0.28, ease: 'power2.out' }, 'open+=0.08')
+        .to(creviceLight, { opacity: 0.92, scaleX: 1.2, duration: 0.42, ease: 'power2.out' }, 'open+=0.02')
+        .to(creviceLight, { opacity: 0, scaleX: 2.8, duration: 0.85, ease: 'power2.inOut' }, 'open+=0.42')
+        .to([leftFrame, rightFrame], { opacity: 0, duration: 0.45, ease: 'power2.in' }, 'open+=0.05')
+        .to(leftPanel, { xPercent: -100, duration: 1.2, ease: 'curtainEase' }, 'open')
+        .to(rightPanel, { xPercent: 100, duration: 1.2, ease: 'curtainEase' }, 'open')
+        .to(leftLining, { xPercent: -100, duration: 1.2, ease: 'liningTrail' }, 'open+=0.065')
+        .to(rightLining, { xPercent: 100, duration: 1.2, ease: 'liningTrail' }, 'open+=0.065')
+        .set([leftPanel, rightPanel], { autoAlpha: 0 }, 'open+=1.2')
+        .set([leftLining, rightLining], { autoAlpha: 0 }, 'open+=1.27')
+        .add(() => {
+          document.documentElement.classList.remove('overflow-hidden');
+          document.body.classList.remove('overflow-hidden');
+          preloader.style.pointerEvents = 'none';
+        }, 'open+=1.2')
+
+        // ACT IV: Fade in main content with exact 0.3s delay after curtain opens
+        .to(mainContent, { opacity: 1, duration: 0.7, ease: 'power2.out' }, 'open+=1.5');
+    }
+
+    window.addEventListener('DOMContentLoaded', playGalleryThreshold);
+    document.getElementById('replay-btn').addEventListener('click', playGalleryThreshold);
+  </script>
+</body>
+</html>

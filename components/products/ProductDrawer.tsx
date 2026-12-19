@@ -1,10 +1,12 @@
 'use client'
 
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
+import { motion, AnimatePresence } from 'motion/react'
 import { Product } from '../../types'
 import { useSampleBasket } from '../../context/SampleBasketContext'
 import { User } from '@supabase/supabase-js'
+import { EASE, SPRING, launchPowderArc } from '../../lib/motion'
 
 interface ProductDrawerProps {
   product: Product | null
@@ -58,6 +60,12 @@ export default function ProductDrawer({
   const { toggleBasket, isInBasket } = useSampleBasket()
   const panelRef = useRef<HTMLDivElement>(null)
   const previousActiveElement = useRef<HTMLElement | null>(null)
+  const [copiedSpec, setCopiedSpec] = useState(false)
+  const [addedKey, setAddedKey] = useState(0)
+
+  useEffect(() => {
+    setCopiedSpec(false)
+  }, [product?.id])
 
   // Manage focus
   useEffect(() => {
@@ -120,45 +128,42 @@ export default function ProductDrawer({
     return () => { document.body.style.overflow = '' }
   }, [isOpen])
 
-  if (!product) return null
-
-  const inBasket = isInBasket(product.id)
+  const inBasket = product ? isInBasket(product.id) : false
 
   return (
-    <>
-      {/* Backdrop */}
-      <div
-        className={`fixed inset-0 z-50 bg-black/60 backdrop-blur-md transition-opacity duration-300 ${
-          isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
-        }`}
-        onClick={onClose}
-        aria-hidden="true"
-      />
+    <AnimatePresence>
+      {isOpen && product && (
+        <React.Fragment key="product-drawer-portal">
+          {/* Backdrop — Staging the Focus */}
+          <motion.div
+            key="drawer-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.24, ease: EASE.slowInOut }}
+            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md"
+            onClick={onClose}
+            aria-hidden="true"
+          />
 
-      {/*
-        Product Detail Modal Container — 100% Solid Opaque Background for all 40 powders!
-      */}
-      <div
-        ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label={`${product.name} technical specifications`}
-        className={`
-          fixed z-50 bg-ni-surface text-ni-primary shadow-2xl flex flex-col overflow-hidden
-          transition-[transform,opacity] duration-300 ease-out border border-ni-border/30
-
-          /* Mobile layout */
-          bottom-0 left-0 right-0 max-h-[92svh] rounded-t-3xl md:rounded-3xl
-
-          /* Laptop / Desktop Floating Card layout */
-          md:top-6 md:bottom-6 md:right-6 md:left-auto md:w-full md:max-w-xl md:h-[calc(100vh-3rem)]
-
-          ${isOpen
-            ? 'translate-y-0 md:translate-x-0 opacity-100'
-            : 'translate-y-full md:translate-y-0 md:translate-x-full opacity-0'
-          }
-        `}
-      >
+          {/* Product Detail Modal Container — Pose to Pose + Weighted Follow Through */}
+          <motion.div
+            key={`drawer-panel-${product.id}`}
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${product.name} technical specifications`}
+            initial={{ opacity: 0, x: 56, y: 24, scale: 0.96 }}
+            animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+            exit={{ opacity: 0, x: 48, y: 18, scale: 0.96 }}
+            transition={SPRING.drawer}
+            className="
+              fixed z-50 bg-ni-surface text-ni-primary shadow-2xl flex flex-col overflow-hidden
+              border border-ni-border/30
+              bottom-0 left-0 right-0 max-h-[92svh] rounded-t-3xl md:rounded-3xl
+              md:top-6 md:bottom-6 md:right-6 md:left-auto md:w-full md:max-w-xl md:h-[calc(100vh-3rem)]
+            "
+          >
         {/* Mobile Drag Handle Indicator */}
         <div className="md:hidden flex justify-center pt-3 pb-1 bg-ni-surface" aria-hidden="true">
           <div className="w-12 h-1.5 rounded-full bg-ni-border/50" />
@@ -193,9 +198,12 @@ export default function ProductDrawer({
           onWheel={(e) => e.stopPropagation()}
           onTouchMove={(e) => e.stopPropagation()}
         >
-          {/* Product Image Area with Swatch Glow */}
+          {/* Product Image Area with Swatch Glow — Follow Through settle */}
           {product.imageSrc && (
-            <div
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.38, delay: 0.06, ease: EASE.editorial }}
               className="relative w-full overflow-hidden flex items-center justify-center p-8 bg-neutral-100/70 dark:bg-white/[0.04] border-b border-neutral-200/60 dark:border-white/10"
               style={{ aspectRatio: '16/9' }}
             >
@@ -209,17 +217,22 @@ export default function ProductDrawer({
                 fill
                 className={`relative object-contain drop-shadow-xl transition-transform duration-300 motion-reduce:transition-none ${
                   isReplacedImage
-                    ? 'p-2 scale-110 sm:scale-115 hover:scale-120'
+                    ? 'p-2 scale-110 sm:scale-[1.15] hover:scale-[1.2]'
                     : 'p-6 hover:scale-105'
                 }`}
                 sizes="(max-width: 768px) 100vw, 512px"
                 priority
               />
-            </div>
+            </motion.div>
           )}
 
-          {/* Content Specs Body — High Contrast Typography */}
-          <div className="p-6 sm:p-8 space-y-6">
+          {/* Content Specs Body — High Contrast Typography (Follow Through lag) */}
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.36, delay: 0.1, ease: EASE.editorial }}
+            className="p-6 sm:p-8 space-y-6"
+          >
             <div>
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div>
@@ -322,54 +335,107 @@ export default function ProductDrawer({
                 </div>
               </div>
             )}
-          </div>
+          </motion.div>
         </div>
 
-        {/* Fixed Sticky CTA Footer with Share Spec Link + Sample Box */}
+        {/* Fixed Sticky CTA Footer with Inline Copy Confirmation + Arc Launch */}
         <div className="p-4 sm:p-6 border-t border-ni-border/20 bg-ni-surface z-20 flex items-center gap-3">
-          {/* Share / Copy Spec Sheet Link */}
-          <button
+          {/* Share / Copy Spec Sheet Link — Snappy Inline Confirmation (no browser alert!) */}
+          <motion.button
             type="button"
+            whileTap={{ scaleX: 1.04, scaleY: 0.92 }}
+            transition={{ duration: 0.1, ease: EASE.snappy }}
             onClick={() => {
               if (typeof window !== 'undefined') {
                 const url = `${window.location.origin}/products#product-${product.slug}`
                 navigator.clipboard?.writeText(url)
-                alert(`Direct link copied: ${url}`)
+                setCopiedSpec(true)
+                window.setTimeout(() => setCopiedSpec(false), 2200)
               }
             }}
-            className="py-3 px-4 rounded-xl border border-ni-border/40 hover:border-ni-rust text-ni-secondary hover:text-ni-primary font-body text-xs font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ni-rust whitespace-nowrap"
+            className={`py-3 px-4 rounded-xl border font-body text-xs font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ni-rust whitespace-nowrap ${
+              copiedSpec
+                ? 'border-emerald-500/60 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                : 'border-ni-border/40 hover:border-ni-rust text-ni-secondary hover:text-ni-primary'
+            }`}
             title="Copy direct link to technical specification sheet"
           >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-            </svg>
-            <span>Copy Spec Link</span>
-          </button>
+            <AnimatePresence mode="wait" initial={false}>
+              {copiedSpec ? (
+                <motion.span
+                  key="copied"
+                  initial={{ opacity: 0, scale: 0.7 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.7 }}
+                  transition={SPRING.bounce}
+                  className="inline-flex items-center gap-1.5"
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span>Copied!</span>
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="copy"
+                  initial={{ opacity: 0, scale: 0.85 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.85 }}
+                  transition={{ duration: 0.14 }}
+                  className="inline-flex items-center gap-2"
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  <span>Copy Spec Link</span>
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </motion.button>
 
-          {/* Primary Action Button */}
-          <button
-            type="button"
-            onClick={() =>
-              toggleBasket({
-                id: product.id,
-                slug: product.slug,
-                name: product.name,
-                sku: product.sku,
-                category: product.category,
-              })
-            }
-            aria-label={inBasket ? `Remove ${product.name} from cart` : `Add ${product.name} to cart`}
-            aria-pressed={inBasket}
-            className={`flex-1 font-body text-xs font-semibold py-3 transition-colors duration-200 rounded-xl flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ni-rust ${
-              inBasket
-                ? 'bg-emerald-600 text-white shadow-sm'
-                : 'bg-ni-rust text-white shadow-sm hover:bg-ni-rust-lt'
-            }`}
-          >
-            {inBasket ? 'In Cart' : 'Add to Cart'}
-          </button>
+          {/* Primary Action Button — Arc Launch + Exaggerated Ring Burst */}
+          <div className="relative flex-1">
+            {addedKey > 0 && inBasket && (
+              <span
+                key={`drawer-ring-${addedKey}`}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 rounded-xl ni-impact-ring border-2 border-emerald-500"
+              />
+            )}
+            <button
+              key={`drawer-add-${addedKey}`}
+              type="button"
+              onClick={(e) => {
+                if (!inBasket) {
+                  launchPowderArc(e.currentTarget, {
+                    color: product.swatchHex || '#BC4B20',
+                    label: product.name,
+                  })
+                  setAddedKey((k) => k + 1)
+                }
+                toggleBasket({
+                  id: product.id,
+                  slug: product.slug,
+                  name: product.name,
+                  sku: product.sku,
+                  category: product.category,
+                })
+              }}
+              aria-label={inBasket ? `Remove ${product.name} from cart` : `Add ${product.name} to cart`}
+              aria-pressed={inBasket}
+              className={`w-full font-body text-xs font-semibold py-3 rounded-xl flex items-center justify-center gap-2 cursor-pointer btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ni-rust ${
+                inBasket
+                  ? 'bg-emerald-600 text-white shadow-sm hover:bg-emerald-700'
+                  : 'bg-ni-rust text-white shadow-sm hover:bg-ni-rust-lt'
+              } ${addedKey > 0 && inBasket ? 'ni-badge-pop' : ''}`}
+            >
+              {inBasket ? '✓ In Cart' : 'Add to Cart'}
+            </button>
+          </div>
         </div>
-      </div>
-    </>
+          </motion.div>
+        </React.Fragment>
+      )}
+    </AnimatePresence>
   )
 }

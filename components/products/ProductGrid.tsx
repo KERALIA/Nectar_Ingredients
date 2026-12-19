@@ -105,7 +105,7 @@ export default function ProductGrid({
 
   const handleCloseDrawer = () => {
     setIsDrawerOpen(false)
-    setTimeout(() => setDrawerProduct(null), 300)
+    setTimeout(() => setDrawerProduct(null), 500)
   }
 
   return (
@@ -121,17 +121,18 @@ export default function ProductGrid({
 
       {showFilter && <CategoryFilter active={active} onChange={setActive} />}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6 lg:gap-8 xl:gap-10">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6 lg:gap-8 xl:gap-10 ni-stage-grid">
         {displayed.map(p => (
-          <ProductCard
-            key={p.id}
-            product={p}
-            showDescription={showDescription}
-            highlighted={highlightedSlug === p.slug}
-            onOpenDrawer={handleOpenDrawer}
-            price={prices[p.sku]}
-            user={user}
-          />
+          <div key={p.id} className="h-full ni-stage-card">
+            <ProductCard
+              product={p}
+              showDescription={showDescription}
+              highlighted={highlightedSlug === p.slug}
+              onOpenDrawer={handleOpenDrawer}
+              price={prices[p.sku]}
+              user={user}
+            />
+          </div>
         ))}
       </div>
 

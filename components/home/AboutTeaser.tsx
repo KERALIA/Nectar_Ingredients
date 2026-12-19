@@ -1,86 +1,100 @@
 'use client'
 
 import React from 'react'
+import { motion } from 'motion/react'
 import Button from '../ui/Button'
 import Image from 'next/image'
-import { useScrollReveal } from '../../lib/hooks'
+import { EASE, SPRING, REVEAL_VIEWPORT, STAGGER_CONTAINER, ITEM_POSE } from '../../lib/motion'
 
 export default function AboutTeaser() {
-  const { ref, visible } = useScrollReveal()
-
-  /* ponytail: Core company intro. Expand to virtual facility tour module when video walkthrough assets are ready. */
   return (
     <section className="py-16 sm:py-24 bg-ni-surface relative border-t border-ni-border/20" aria-label="About Nectar Ingredients">
-      <div
-        ref={ref}
-        className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8
-                    grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center
-                    transition-opacity transition-transform duration-500 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}
-      >
-        {/* ── Left: text ── */}
-        <div className="space-y-6 order-2 lg:order-1">
-          <p className="font-body text-xs font-medium text-ni-rust">
-            About the facility
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+        {/* ── Left: text (Smooth Fade + Rise) ── */}
+        <motion.div
+          initial={{ opacity: 0, y: 26 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={REVEAL_VIEWPORT}
+          transition={{ duration: 0.58, ease: EASE.editorial }}
+          className="space-y-6 order-2 lg:order-1"
+        >
+          <p className="font-body text-xs font-semibold text-ni-rust tracking-[0.06em] uppercase">
+            About the Facility
           </p>
-          <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-ni-primary tracking-tight leading-[1.15]">
-            Built in Surendranagar around direct agricultural supply
+          <h2 className="font-fraunces text-3xl sm:text-4xl font-semibold text-ni-primary tracking-[-0.025em] leading-[1.12]">
+            Built in Surendranagar around direct farm supply.
           </h2>
-          <div className="space-y-4 font-body text-ni-secondary text-base leading-relaxed">
+          <div className="space-y-4 font-body text-ni-secondary text-sm sm:text-base leading-relaxed">
             <p>
-              Founded in 2021 in Surendranagar, Gujarat, Nectar Ingredients was established to give food manufacturers and commercial kitchens consistent, clean-label raw materials directly from the processing plant.
+              We started Nectar Ingredients in 2021 in Surendranagar, Gujarat so food makers could buy clean, single-ingredient powders straight from the plant without going through layers of brokers.
             </p>
             <p>
-              We supply ready-to-eat manufacturers, cloud kitchen networks, nutraceutical brands, and institutional food processors across India. Every batch begins with whole raw produce, never imported concentrates. If a batch does not meet our moisture, color, and aroma benchmarks, it does not leave the facility.
+              Today we ship to ready-to-eat brands, cloud kitchens, spice blenders, and nutraceutical teams across India. Every lot starts with whole fresh produce. If a batch misses our moisture, color, or aroma check, it stays off the truck.
             </p>
           </div>
 
-          {/* Proof points */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-            <div className="p-3.5 rounded-lg bg-ni-bg border border-ni-border/30">
-              <p className="font-heading text-xs font-bold text-ni-primary">Direct farm produce</p>
-              <p className="text-[11px] text-ni-muted mt-0.5">Whole agricultural origin</p>
-            </div>
-            <div className="p-3.5 rounded-lg bg-ni-bg border border-ni-border/30">
-              <p className="font-heading text-xs font-bold text-ni-primary">Zero concentrates</p>
-              <p className="text-[11px] text-ni-muted mt-0.5">No maltodextrin or fillers</p>
-            </div>
-            <div className="p-3.5 rounded-lg bg-ni-bg border border-ni-border/30">
-              <p className="font-heading text-xs font-bold text-ni-primary">Batch lab tested</p>
-              <p className="text-[11px] text-ni-muted mt-0.5">CoA on request with each order</p>
-            </div>
-          </div>
+          {/* Proof points — staggered lift on hover */}
+          <motion.div
+            variants={STAGGER_CONTAINER}
+            initial="hidden"
+            whileInView="visible"
+            viewport={REVEAL_VIEWPORT}
+            className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2"
+          >
+            {[
+              { tag: 'Origin', label: 'Direct farm produce' },
+              { tag: 'Label', label: 'No fillers or carriers' },
+              { tag: 'QA', label: 'Batch COA on request' },
+            ].map((item) => (
+              <motion.div
+                key={item.tag}
+                variants={ITEM_POSE}
+                whileHover={{ y: -3, transition: SPRING.follow }}
+                className="p-4 rounded-2xl bg-ni-bg border border-ni-border/60 transition-colors hover:border-ni-rust/45"
+              >
+                <p className="font-body text-[11px] font-medium text-ni-rust mb-1">{item.tag}</p>
+                <p className="font-heading text-xs font-semibold text-ni-primary">{item.label}</p>
+              </motion.div>
+            ))}
+          </motion.div>
 
           <div className="pt-2">
-            <Button variant="outline" size="md" href="/about" className="rounded-lg text-xs sm:text-sm px-5 py-2.5">
+            <Button variant="outline" size="md" href="/about" className="rounded-full text-xs sm:text-sm px-6 py-2.5">
               Read Our Facility Story
             </Button>
           </div>
-        </div>
+        </motion.div>
 
-        {/* ── Right: showcase photo card ── */}
-        <div className="relative order-1 lg:order-2 flex flex-col justify-center">
-          <div className="relative w-full h-[380px] sm:h-[440px] rounded-2xl overflow-hidden border border-ni-border/30 group">
+        {/* ── Right: showcase photo card with smooth fade + rise ── */}
+        <motion.div
+          initial={{ opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={REVEAL_VIEWPORT}
+          transition={{ duration: 0.62, delay: 0.08, ease: EASE.editorial }}
+          className="relative order-1 lg:order-2 flex flex-col justify-center"
+        >
+          <div className="relative w-full h-[380px] sm:h-[440px] rounded-3xl overflow-hidden border border-ni-border/60 group">
             <Image
               src="/Images/Facility_Photo.jpg"
               alt="Dehydration and quality processing at Nectar Ingredients facility in Surendranagar"
               fill
               sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover object-center transition-transform duration-500 ease-out motion-reduce:transition-none group-hover:scale-[1.02]"
+              className="object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.045]"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none" />
 
-            {/* Plant info bar */}
-            <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between p-3.5 rounded-xl bg-black/75 backdrop-blur-md border border-white/10 text-white">
+            {/* Plant info bar — follows through behind image zoom */}
+            <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between p-4 rounded-2xl bg-black/70 border border-white/15 text-white backdrop-blur-sm transition-transform duration-300 delay-75 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-translate-y-1.5">
               <div>
                 <p className="font-body text-xs font-semibold">Surendranagar Plant, Gujarat</p>
-                <p className="text-[11px] text-neutral-300">Operational since 2021</p>
+                <p className="font-body text-[11px] text-neutral-300 mt-0.5">Est. 2021</p>
               </div>
-              <span className="text-xs font-medium text-orange-300 px-2 py-0.5 rounded bg-white/10">
-                Direct facility
+              <span className="font-body text-[11px] font-medium text-amber-200 px-2.5 py-1 rounded-full bg-white/10">
+                Direct plant
               </span>
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   )

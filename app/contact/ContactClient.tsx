@@ -1,12 +1,13 @@
 'use client'
 
 import React, { useState, useEffect, useRef } from 'react'
+import { motion, AnimatePresence } from 'motion/react'
 import { products } from '../../lib/data'
 import { useSampleBasket } from '../../context/SampleBasketContext'
 import OrderBanner from '@/components/ui/OrderBanner'
 import CountryPhoneInput from '@/components/ui/CountryPhoneInput'
-
 import { validateName, validateEmail, validatePhone, validateAddress } from '@/lib/validation'
+import { EASE, SPRING, launchPowderArc } from '../../lib/motion'
 
 // ─── Styling helpers ────────────────────────────────────────────────────────
 const inputBase = 'bg-ni-surface dark:bg-[#1A1A1D] border px-4 py-3.5 text-base font-body text-ni-primary w-full transition-all duration-300 rounded-2xl outline-none focus:ring-2 focus:ring-ni-rust/50 shadow-sm'
@@ -48,12 +49,18 @@ function validate(
 function FieldError({ msg }: { msg?: string }) {
   if (!msg) return null
   return (
-    <p role="alert" className="font-body text-xs text-red-500 mt-1.5 flex items-center gap-1">
+    <motion.p
+      role="alert"
+      initial={{ opacity: 0, x: -6 }}
+      animate={{ opacity: 1, x: [0, -6, 6, -4, 3, 0] }}
+      transition={{ duration: 0.36, ease: EASE.slowInOut }}
+      className="font-body text-xs text-red-500 mt-1.5 flex items-center gap-1"
+    >
       <svg className="w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
       </svg>
       <span>{msg}</span>
-    </p>
+    </motion.p>
   )
 }
 
@@ -81,6 +88,7 @@ export default function ContactClient() {
   const [successMessage,  setSuccessMessage]  = useState<string | null>(null)
   const [orderRef,        setOrderRef]        = useState<string | null>(null)
   const [copiedRef,       setCopiedRef]       = useState(false)
+  const [submitShakeKey,  setSubmitShakeKey]  = useState(0)
   const successRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => { setMounted(true) }, [])
@@ -129,6 +137,7 @@ export default function ContactClient() {
     setErrors(errs)
 
     if (Object.keys(errs).length > 0) {
+      setSubmitShakeKey((k) => k + 1)
       const firstErrId = errs.name
         ? 'contact-name'
         : errs.email
@@ -209,16 +218,16 @@ export default function ContactClient() {
     <div className="pt-24 bg-ni-bg min-h-screen" data-no-swipe>
 
       {/* Page Header */}
-      <div className="border-b border-ni-border/20 relative overflow-hidden bg-gradient-to-b from-ni-surface2/30 to-transparent">
+      <div className="border-b border-ni-border/50 relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-ni-surface border border-ni-border/30 text-ni-rust font-body text-xs font-medium mb-4">
-            <span>Direct contact &amp; commercial inquiries</span>
-          </div>
-          <h1 className="font-heading text-display font-black tracking-tight text-ni-primary">
-            Let's talk powder.
+          <p className="font-body text-xs font-semibold uppercase tracking-[0.06em] text-ni-rust mb-3">
+            Direct Contact &amp; Inquiries
+          </p>
+          <h1 className="font-fraunces text-display font-semibold tracking-[-0.025em] text-ni-primary leading-[1.08]">
+            Let&apos;s talk powder.
           </h1>
-          <p className="font-body text-ni-secondary text-base sm:text-lg mt-3 max-w-2xl leading-relaxed">
-            Send bulk ingredient requirements, request 1 kg trial sample boxes, or ask for custom mesh fineness directly from our team in Surendranagar.
+          <p className="font-body text-ni-secondary text-sm sm:text-base mt-3 max-w-2xl leading-relaxed">
+            Share bulk requirements, request a 1 kg trial pack, or ask about custom mesh sizes straight from our Surendranagar team.
           </p>
         </div>
       </div>
@@ -307,33 +316,53 @@ export default function ContactClient() {
                   Select Ingredients / Order Items <span className="text-ni-rust">*</span>
                 </label>
                 {mounted && totalItems > 0 && (
-                  <span className="font-body text-xs font-semibold text-ni-rust">
+                  <motion.span
+                    key={`contact-count-${totalItems}`}
+                    data-cart-target="contact-count"
+                    initial={{ scale: 0.72 }}
+                    animate={{ scale: 1 }}
+                    transition={SPRING.bounce}
+                    className="font-body text-xs font-semibold text-ni-rust tabular-nums inline-block"
+                  >
                     ({totalItems} selected)
-                  </span>
+                  </motion.span>
                 )}
               </div>
 
-              {/* Quick Category Filter Chips */}
+              {/* Quick Category Filter Chips — Shared layoutId pill */}
               <div className="flex items-center gap-1.5 mb-2.5 overflow-x-auto scrollbar-hide py-1">
                 {[
                   { label: 'All (40)', value: 'all' },
                   { label: 'Vegetables', value: 'vegetable' },
                   { label: 'Fruits', value: 'fruit' },
                   { label: 'Spices & Herbs', value: 'spice' },
-                ].map((cat) => (
-                  <button
-                    key={cat.value}
-                    type="button"
-                    onClick={() => setCategoryFilter(cat.value as any)}
-                    className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-body font-medium transition-colors cursor-pointer ${
-                      categoryFilter === cat.value
-                        ? 'bg-ni-rust text-white shadow-xs'
-                        : 'bg-ni-surface2 text-ni-secondary hover:text-ni-primary border border-ni-border/20'
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
-                ))}
+                ].map((cat) => {
+                  const isCatActive = categoryFilter === cat.value
+                  return (
+                    <motion.button
+                      key={cat.value}
+                      type="button"
+                      whileTap={{ scaleX: 1.04, scaleY: 0.92 }}
+                      transition={{ duration: 0.09, ease: EASE.snappy }}
+                      onClick={() => setCategoryFilter(cat.value as any)}
+                      className={`relative flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-body font-medium transition-colors duration-150 cursor-pointer ${
+                        isCatActive
+                          ? 'text-white'
+                          : 'bg-ni-surface2 text-ni-secondary hover:text-ni-primary border border-ni-border/20'
+                      }`}
+                    >
+                      {isCatActive && (
+                        <motion.span
+                          layoutId="contact-category-pill"
+                          transition={SPRING.pill}
+                          className="absolute inset-0 rounded-full bg-ni-rust shadow-xs"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span className="relative z-10">{cat.label}</span>
+                    </motion.button>
+                  )
+                })}
               </div>
 
               {/* Product Filter Search */}
@@ -381,15 +410,21 @@ export default function ContactClient() {
                       >
                         <button
                           type="button"
-                          onClick={() => {
+                          onClick={(e) => {
+                            if (!isSelected) {
+                              launchPowderArc(e.currentTarget, {
+                                color: p.swatchHex || '#BC4B20',
+                                targetHint: 'contact-count',
+                              })
+                            }
                             toggleBasket({ id: p.id, slug: p.slug, name: p.name, sku: p.sku, category: p.category })
                             handleBlur('product')
                           }}
-                          className="flex items-center gap-3 text-left flex-1 min-w-0 py-1 cursor-pointer"
+                          className="flex items-center gap-3 text-left flex-1 min-w-0 py-1 cursor-pointer active:scale-[0.98] transition-transform duration-100"
                         >
                           <span
                             className={`w-5 h-5 rounded-md flex items-center justify-center border transition-colors duration-150 flex-shrink-0 text-xs font-bold ${
-                              isSelected ? 'bg-ni-rust border-ni-rust text-white shadow-sm' : 'border-ni-border bg-transparent'
+                              isSelected ? 'bg-ni-rust border-ni-rust text-white shadow-sm ni-badge-pop' : 'border-ni-border bg-transparent'
                             }`}
                           >
                             {isSelected && '✓'}
@@ -461,33 +496,62 @@ export default function ContactClient() {
               />
             </div>
 
-            {/* Error banner */}
-            {errorMessage && (
-              <div role="alert" className="p-4 rounded-xl border border-red-500/30 bg-red-500/10 text-red-500 font-body text-sm font-medium">
-                {errorMessage}
-              </div>
-            )}
+            {/* Error banner — Exaggerated Shake Feedback */}
+            <AnimatePresence>
+              {errorMessage && (
+                <motion.div
+                  key="contact-error-banner"
+                  role="alert"
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0, x: [0, -7, 7, -4.5, 3, 0] }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.4, ease: EASE.slowInOut }}
+                  className="p-4 rounded-xl border border-red-500/30 bg-red-500/10 text-red-500 font-body text-sm font-medium"
+                >
+                  {errorMessage}
+                </motion.div>
+              )}
+            </AnimatePresence>
 
-            {/* Submit CTA */}
+            {/* Submit CTA — Anticipation Wind-up + Error Shake + Squash Press */}
             <button
+              key={`submit-${submitShakeKey}`}
               type="submit"
               disabled={isSubmitting}
-              className="w-full font-body font-semibold text-sm py-4 rounded-xl bg-ni-rust text-white shadow-sm hover:bg-ni-rust-lt transition-colors duration-200 disabled:opacity-50 min-h-[52px] cursor-pointer touch-manipulation relative z-10"
+              className={`w-full font-body font-semibold text-sm py-4 rounded-xl bg-ni-rust text-white shadow-sm hover:bg-ni-rust-lt hover:shadow-hover transition-[background-color,box-shadow,opacity] duration-150 disabled:opacity-50 min-h-[52px] cursor-pointer touch-manipulation relative z-10 btn-press ${
+                submitShakeKey > 0 && Object.keys(errors).length > 0 ? 'ni-error-shake' : ''
+              }`}
             >
               {isSubmitting ? 'Submitting Inquiry...' : 'Submit Commercial Order Inquiry'}
             </button>
 
-            {/* Success Card with Reference Number and Chatbot Tracking Instructions Below Submit Button */}
+            {/* Success Card — Staging Spotlight + Animated Checkmark Draw + Exaggerated Ring */}
+            <AnimatePresence>
             {successMessage && (
-              <div
+              <motion.div
+                key="contact-success-card"
                 ref={successRef}
                 role="status"
-                className="mt-6 rounded-2xl border border-emerald-500/40 bg-gradient-to-b from-emerald-500/15 via-emerald-500/10 to-emerald-500/5 p-6 text-emerald-950 dark:text-emerald-50 shadow-lg space-y-4 motion-safe:animate-fade-in"
+                initial={{ opacity: 0, y: 24, scale: 0.94 }}
+                animate={{ opacity: 1, y: [24, -4, 0], scale: [0.94, 1.015, 1] }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.54, times: [0, 0.72, 1], ease: EASE.editorial }}
+                className="mt-6 rounded-2xl border border-emerald-500/40 bg-gradient-to-b from-emerald-500/15 via-emerald-500/10 to-emerald-500/5 p-6 text-emerald-950 dark:text-emerald-50 shadow-lg space-y-4"
               >
                 {/* Header Icon + Title */}
                 <div className="flex items-start gap-3.5">
-                  <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center flex-shrink-0">
-                    <span className="text-lg font-bold">✓</span>
+                  <div className="relative w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center flex-shrink-0">
+                    <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-xl ni-impact-ring border-2 border-emerald-400" />
+                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3" aria-hidden="true">
+                      <motion.path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M5 13l4 4L19 7"
+                        initial={{ pathLength: 0 }}
+                        animate={{ pathLength: 1 }}
+                        transition={{ duration: 0.42, delay: 0.2, ease: EASE.slowInOut }}
+                      />
+                    </svg>
                   </div>
                   <div>
                     <h3 className="font-heading text-lg font-bold text-emerald-800 dark:text-emerald-300">
@@ -545,16 +609,17 @@ export default function ContactClient() {
 
                 {/* Quick Action Button */}
                 <div className="pt-1">
-                  <button
-                    type="button"
-                    onClick={handleOpenChatWithRef}
-                    className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-ni-rust hover:bg-ni-rust-lt text-white font-body text-xs font-semibold shadow-sm transition-colors cursor-pointer"
-                  >
-                    <span>Track in Chatbot</span>
-                  </button>
-                </div>
-              </div>
+                    <button
+                      type="button"
+                      onClick={handleOpenChatWithRef}
+                      className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-ni-rust hover:bg-ni-rust-lt text-white font-body text-xs font-semibold shadow-sm transition-colors cursor-pointer btn-press"
+                    >
+                      <span>Track in Chatbot</span>
+                    </button>
+                  </div>
+              </motion.div>
             )}
+            </AnimatePresence>
           </form>
         </div>
 

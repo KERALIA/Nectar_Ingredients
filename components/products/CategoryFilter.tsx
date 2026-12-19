@@ -1,7 +1,9 @@
 'use client'
 
 import React from 'react'
+import { motion } from 'motion/react'
 import { products } from '../../lib/data'
+import { EASE, SPRING } from '../../lib/motion'
 
 type Category = 'all' | 'vegetable' | 'fruit' | 'spice'
 
@@ -10,6 +12,12 @@ interface CategoryFilterProps {
   onChange: (c: Category) => void
 }
 
+/**
+ * CategoryFilter with:
+ * - Staging the Focus (shared layoutId terracotta pill)
+ * - Follow Through (spring settle overshoot as pill slides)
+ * - Snappy Timing (instant tap squash)
+ */
 export default function CategoryFilter({ active, onChange }: CategoryFilterProps) {
   const counts = {
     all: products.length,
@@ -30,24 +38,35 @@ export default function CategoryFilter({ active, onChange }: CategoryFilterProps
       {options.map((opt) => {
         const isActive = active === opt.value
         return (
-          <button
+          <motion.button
             key={opt.value}
+            type="button"
             onClick={() => onChange(opt.value)}
-            className={`flex-shrink-0 flex items-center gap-2 font-body text-xs font-semibold px-3.5 py-2 rounded-xl transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ni-rust cursor-pointer ${
+            whileTap={{ scaleX: 1.04, scaleY: 0.92 }}
+            transition={{ duration: 0.09, ease: EASE.snappy }}
+            className={`relative flex-shrink-0 flex items-center gap-2 font-body text-xs font-semibold px-3.5 py-2 rounded-xl transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ni-rust cursor-pointer ${
               isActive
-                ? 'bg-ni-rust text-white shadow-sm'
-                : 'text-ni-secondary hover:text-ni-primary hover:bg-ni-surface2'
+                ? 'text-white'
+                : 'text-ni-secondary hover:text-ni-primary'
             }`}
           >
-            <span>{opt.label}</span>
+            {isActive && (
+              <motion.span
+                layoutId="catalog-category-pill"
+                transition={SPRING.pill}
+                className="absolute inset-0 rounded-xl bg-ni-rust shadow-sm"
+                aria-hidden="true"
+              />
+            )}
+            <span className="relative z-10">{opt.label}</span>
             <span
-              className={`text-[10px] px-1.5 py-0.5 rounded-md font-mono ${
+              className={`relative z-10 text-[10px] px-1.5 py-0.5 rounded-md font-mono tabular-nums transition-colors duration-150 ${
                 isActive ? 'bg-white/20 text-white' : 'bg-ni-surface2 text-ni-muted'
               }`}
             >
               {opt.count}
             </span>
-          </button>
+          </motion.button>
         )
       })}
     </div>

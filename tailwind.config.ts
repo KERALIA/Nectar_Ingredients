@@ -55,7 +55,7 @@ const config: Config = {
         body:     ['var(--font-body)', 'system-ui', 'sans-serif'],
         fraunces: ['var(--font-fraunces)', 'serif'],
         serif:    ['var(--font-serif)', 'Georgia', 'serif'],
-        mono:     ['JetBrains Mono', 'monospace'],
+        mono:     ['var(--font-mono)', 'JetBrains Mono', 'ui-monospace', 'monospace'],
       },
       fontSize: {
         'hero':    ['clamp(2.2rem, 7vw, 5rem)',  { lineHeight: '1.05', letterSpacing: '-0.03em' }],

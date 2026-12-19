@@ -1,7 +1,9 @@
 'use client'
 
 import React, { useState } from 'react'
+import { motion, AnimatePresence } from 'motion/react'
 import Button from '../ui/Button'
+import { EASE, SPRING, REVEAL_VIEWPORT } from '../../lib/motion'
 
 interface CertificateItem {
   id: string
@@ -172,28 +174,28 @@ export default function CertificatesSection() {
     : CERTIFICATES.filter(c => c.category === activeFilter)
 
   return (
-    <section id="certificates-section" className="py-20 sm:py-28 bg-ni-surface2/30 dark:bg-white/[0.01] border-t border-ni-border/20 relative overflow-hidden">
-      {/* Background ambient lighting */}
-      <div
-        className="absolute top-0 right-0 w-[50%] h-[70%] pointer-events-none opacity-30 -z-10"
-        style={{ background: 'radial-gradient(ellipse 60% 60% at 100% 0%, var(--glow-color-strong) 0%, transparent 70%)' }}
-      />
-
+    <section id="certificates-section" className="py-20 sm:py-28 bg-ni-bg border-t border-ni-border/60 relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-ni-surface border border-ni-border/30 text-ni-rust font-body text-xs font-medium mb-4">
-              <span>Official Compliance Vault</span>
-            </div>
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={REVEAL_VIEWPORT}
+          transition={{ duration: 0.56, ease: EASE.editorial }}
+          className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12"
+        >
+          <div className="max-w-2xl">
+            <p className="font-body text-xs font-semibold text-ni-rust tracking-[0.06em] uppercase mb-3">
+              Lab Reports &amp; COAs
+            </p>
 
-            <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-extrabold text-ni-primary tracking-tight leading-tight">
-              Certificates of Analysis (COA) &amp; Lab Test Reports
+            <h2 className="font-fraunces text-3xl sm:text-4xl lg:text-5xl font-semibold text-ni-primary tracking-[-0.025em] leading-[1.08]">
+              Certificates of Analysis for every batch.
             </h2>
 
-            <p className="font-body text-ni-secondary text-base sm:text-lg mt-3 leading-relaxed">
-              Every production batch from our Surendranagar plant is independently lab-tested for moisture, mesh particle size, heavy metals, and microbiological purity. Download verified PDF certificates below.
+            <p className="font-body text-ni-secondary text-sm sm:text-base mt-3 leading-relaxed">
+              Every lot from Surendranagar is checked for moisture, mesh size, heavy metals, and microbiology. Open or save the verified PDFs below.
             </p>
           </div>
 
@@ -201,109 +203,138 @@ export default function CertificatesSection() {
             href="/Certificates_of_ananalysis/ALL REPORT.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2.5 font-body text-xs sm:text-sm font-semibold text-white bg-ni-rust hover:bg-ni-rust-lt px-6 py-3.5 rounded-xl shadow-sm transition-colors duration-200 whitespace-nowrap self-start lg:self-end"
+            className="group/dl inline-flex items-center justify-center gap-2 font-body text-xs sm:text-sm font-medium text-white bg-ni-rust hover:bg-ni-rust-lt px-6 py-3 rounded-full transition-[background-color,box-shadow] duration-150 btn-press whitespace-nowrap self-start lg:self-end"
           >
-            <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20" aria-hidden="true">
-              <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clipRule="evenodd" />
+            <svg className="w-4 h-4 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/dl:translate-y-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
             </svg>
-            <span>Download All-in-One Master Report (PDF)</span>
+            <span>Download Master Report (PDF)</span>
           </a>
-        </div>
+        </motion.div>
 
-        {/* Filter Pills */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-8 border-b border-ni-border/15">
+        {/* Filter Pills — Sliding layoutId Pill (Staging the Focus + Follow Through) */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-8 border-b border-ni-border/50 scrollbar-hide">
           {[
             { id: 'all', label: 'All Documents (14)' },
             { id: 'core', label: 'Master Portfolio' },
             { id: 'vegetables', label: 'Vegetables & Spices' },
             { id: 'dairy-colors', label: 'Dairy & Colors' },
             { id: 'botanicals', label: 'Botanicals & Extracts' },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveFilter(tab.id as CategoryFilter)}
-              className={`px-4 py-2 rounded-lg font-body text-xs sm:text-sm font-medium whitespace-nowrap transition-colors duration-200 border cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ni-rust ${
-                activeFilter === tab.id
-                  ? 'bg-ni-rust text-white border-ni-rust shadow-xs'
-                  : 'bg-ni-surface text-ni-secondary border-ni-border/30 hover:border-ni-rust hover:text-ni-primary'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+          ].map((tab) => {
+            const isActive = activeFilter === tab.id
+            return (
+              <motion.button
+                key={tab.id}
+                type="button"
+                whileTap={{ scaleX: 1.04, scaleY: 0.92 }}
+                transition={{ duration: 0.09, ease: EASE.snappy }}
+                onClick={() => setActiveFilter(tab.id as CategoryFilter)}
+                className={`relative px-4 py-2 rounded-full font-body text-xs sm:text-sm font-medium whitespace-nowrap transition-colors duration-150 border cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ni-rust ${
+                  isActive
+                    ? 'text-white border-ni-rust'
+                    : 'bg-ni-surface text-ni-secondary border-ni-border/60 hover:border-ni-rust/50 hover:text-ni-primary'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="coa-filter-pill"
+                    transition={SPRING.pill}
+                    className="absolute inset-0 rounded-full bg-ni-rust shadow-sm"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="relative z-10">{tab.label}</span>
+              </motion.button>
+            )
+          })}
         </div>
 
-        {/* Certificates Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+        {/* Editorial PDF Document Cards Grid — Pose-to-Pose AnimatePresence */}
+        <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+          <AnimatePresence mode="popLayout">
           {filteredCerts.map((cert) => (
-            <div
+            <motion.a
               key={cert.id}
-              className={`p-6 sm:p-7 rounded-2xl border transition-colors duration-200 flex flex-col justify-between group relative overflow-hidden ${
+              layout="position"
+              initial={{ opacity: 1, scale: 0.97, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: -8 }}
+              transition={{ duration: 0.24, ease: EASE.editorial }}
+              whileHover="hover"
+              href={`/Certificates_of_ananalysis/${encodeURIComponent(cert.filename)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`p-6 sm:p-7 rounded-2xl border transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-1 flex flex-col justify-between group ${
                 cert.highlight
-                  ? 'bg-ni-surface border-ni-rust/50 shadow-md'
-                  : 'bg-ni-surface border-ni-border/30 hover:border-ni-rust/40 shadow-sm'
+                  ? 'bg-ni-surface border-ni-rust/35 hover:border-ni-rust shadow-[0_2px_12px_rgba(26,26,26,0.03)] hover:shadow-[0_10px_28px_rgba(26,26,26,0.07)]'
+                  : 'bg-ni-surface border-ni-border/60 hover:border-ni-rust/50 shadow-[0_2px_12px_rgba(26,26,26,0.02)] hover:shadow-[0_10px_28px_rgba(26,26,26,0.06)]'
               }`}
             >
-              {/* Card Header: Category Badge + PDF Tag */}
               <div>
-                <div className="flex items-center justify-between gap-3 mb-4">
-                  <span className="font-body text-xs font-semibold px-2.5 py-1 rounded-md border border-ni-rust/30 bg-ni-rust/10 text-ni-rust">
+                {/* Quiet top metadata line — no pill clutter */}
+                <div className="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-ni-border/40">
+                  <span className="font-body text-xs font-medium text-ni-rust">
                     {cert.categoryLabel}
                   </span>
-
-                  <div className="flex items-center gap-1.5 font-mono text-xs font-medium text-ni-muted bg-ni-surface2 px-2.5 py-1 rounded-md border border-ni-border/20">
-                    <svg className="w-3.5 h-3.5 text-red-500 fill-current" viewBox="0 0 20 20" aria-hidden="true">
-                      <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clipRule="evenodd" />
-                    </svg>
-                    <span>{cert.fileSize}</span>
-                  </div>
+                  <span className="font-body text-[11px] font-medium text-ni-muted">
+                    PDF · {cert.fileSize}
+                  </span>
                 </div>
 
-                {/* Title */}
-                <h3 className="font-heading text-lg font-bold text-ni-primary group-hover:text-ni-rust transition-colors duration-200 leading-snug">
+                {/* Editorial serif title */}
+                <h3 className="font-fraunces text-[1.15rem] font-semibold text-ni-primary group-hover:text-ni-rust transition-colors duration-200 leading-snug">
                   {cert.title}
                 </h3>
 
                 {/* Description */}
-                <p className="font-body text-xs sm:text-sm text-ni-secondary mt-2 leading-relaxed">
+                <p className="font-body text-xs sm:text-sm text-ni-secondary mt-2.5 leading-relaxed">
                   {cert.description}
                 </p>
               </div>
 
-              {/* Card Footer */}
-              <div className="mt-6 pt-3 border-t border-ni-border/20 flex items-center justify-between">
-                <div className="flex items-center gap-1.5 text-xs text-ni-muted">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                  <span>{cert.date}</span>
-                </div>
+              {/* Clean bottom action row — Anticipation arrow lift-then-plunge */}
+              <div className="mt-6 pt-4 border-t border-ni-border/40 flex items-center justify-between">
+                <span className="font-body text-xs text-ni-muted">
+                  {cert.date}
+                </span>
 
-                <a
-                  href={`/Certificates_of_ananalysis/${encodeURIComponent(cert.filename)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-body text-xs font-semibold text-ni-rust hover:text-ni-rust-lt transition-colors"
-                >
-                  View PDF
-                </a>
+                <span className="inline-flex items-center gap-1.5 font-body text-xs font-semibold text-ni-primary group-hover:text-ni-rust transition-colors">
+                  <span>Open PDF</span>
+                  <motion.svg
+                    variants={{
+                      hover: {
+                        y: [0, -3.5, 3, 0],
+                        transition: { duration: 0.4, ease: EASE.slowInOut },
+                      },
+                    }}
+                    className="w-3.5 h-3.5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    aria-hidden="true"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+                  </motion.svg>
+                </span>
               </div>
-
-            </div>
+            </motion.a>
           ))}
-        </div>
+          </AnimatePresence>
+        </motion.div>
 
         {/* Custom COA Request Footer Bar */}
-        <div className="mt-12 p-6 sm:p-8 rounded-2xl border border-ni-border/30 bg-ni-surface flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-sm">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-ni-rust" />
-              <h4 className="font-heading text-lg font-bold text-ni-primary">Need a lot-specific custom lab COA or heavy metals test?</h4>
-            </div>
+        <div className="mt-12 p-6 sm:p-8 rounded-3xl border border-ni-border/60 bg-ni-surface flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="space-y-1.5 max-w-2xl">
+            <h4 className="font-fraunces text-xl font-semibold text-ni-primary">
+              Need a lot-specific COA or custom lab test?
+            </h4>
             <p className="font-body text-xs sm:text-sm text-ni-secondary leading-relaxed">
-              Our quality assurance lab issues customized batch reports (microbiology, moisture, HPLC curcumin assay) for commercial food formulators upon order placement.
+              Our QA team arranges batch-specific microbiology, moisture, or HPLC assay reports for commercial orders on request.
             </p>
           </div>
 
-          <Button variant="primary" size="lg" href="/contact" className="rounded-xl px-6 whitespace-nowrap flex-shrink-0 text-xs sm:text-sm font-semibold">
+          <Button variant="primary" size="lg" href="/contact" className="rounded-full px-6 whitespace-nowrap flex-shrink-0 text-xs sm:text-sm font-medium">
             Request Custom Lot COA
           </Button>
         </div>

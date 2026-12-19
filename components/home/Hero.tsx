@@ -1,31 +1,52 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
+import { motion } from 'motion/react'
 import SwatchStrip from './SwatchStrip'
 import Button from '../ui/Button'
-import DecryptedText from '../ui/DecryptedText'
 import Magnet from '../ui/Magnet'
+import { EASE, NI_SITE_REVEAL_EVENT } from '../../lib/motion'
 
 export default function Hero() {
   const imgRef = useRef<HTMLDivElement>(null)
+  const [revealed, setRevealed] = useState(false)
 
-  /* Continuous lerped physics parallax — 120fps buttery smooth depth across Android, iOS & Desktop */
+  /* Sync Hero Staging choreography with Preloader curtain opening */
+  useEffect(() => {
+    const win = window as unknown as { __niPreloaderDone?: boolean }
+    if (win.__niPreloaderDone || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setRevealed(true)
+      return
+    }
+    const onReveal = () => setRevealed(true)
+    window.addEventListener(NI_SITE_REVEAL_EVENT, onReveal)
+    // Safety fallback in case preloader is skipped or delayed
+    const fallback = window.setTimeout(() => setRevealed(true), 3200)
+    return () => {
+      window.removeEventListener(NI_SITE_REVEAL_EVENT, onReveal)
+      window.clearTimeout(fallback)
+    }
+  }, [])
+
+  /* Continuous lerped physics parallax — 120fps buttery smooth depth + gentle scale breath */
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     let rafId: number
     let targetY = 0
     let currentY = 0
+    let targetScale = 1
+    let currentScale = 1
     let isRunning = false
 
     const updateParallax = () => {
-      // Smooth linear interpolation (lerp) for jitter-free momentum
-      currentY += (targetY - currentY) * 0.12
+      currentY += (targetY - currentY) * 0.1
+      currentScale += (targetScale - currentScale) * 0.08
       if (imgRef.current) {
-        imgRef.current.style.transform = `translate3d(0, ${currentY.toFixed(2)}px, 0)`
+        imgRef.current.style.transform = `translate3d(0, ${currentY.toFixed(2)}px, 0) scale(${currentScale.toFixed(4)})`
       }
-      if (Math.abs(targetY - currentY) > 0.05) {
+      if (Math.abs(targetY - currentY) > 0.05 || Math.abs(targetScale - currentScale) > 0.0005) {
         rafId = requestAnimationFrame(updateParallax)
       } else {
         isRunning = false
@@ -33,8 +54,8 @@ export default function Hero() {
     }
 
     const handleScroll = () => {
-      // Continuous smooth depth translation without any cutoff freeze
       targetY = -window.scrollY * 0.15
+      targetScale = 1 + Math.min(window.scrollY * 0.00012, 0.08)
       if (!isRunning) {
         isRunning = true
         rafId = requestAnimationFrame(updateParallax)
@@ -47,6 +68,19 @@ export default function Hero() {
       cancelAnimationFrame(rafId)
     }
   }, [])
+
+  const pose = (delay: number, y = 20) => ({
+    initial: { opacity: 1, y },
+    animate: revealed
+      ? { opacity: 1, y: [y, -2, 0] }
+      : { opacity: 1, y },
+    transition: {
+      duration: 0.55,
+      delay,
+      times: [0, 0.74, 1],
+      ease: EASE.editorial,
+    },
+  })
 
   return (
     <section
@@ -77,49 +111,52 @@ export default function Hero() {
         <div className="absolute inset-0 bg-black/25 pointer-events-none" />
       </div>
 
-      {/* Hero content — text scrolls cleanly over background */}
+      {/* Hero content — Staging the Focus & Pose-to-Pose choreography */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pb-12 sm:pb-16 pt-32 sm:pt-36 lg:pt-44">
         <div className="max-w-3xl">
 
-          {/* Location indicator — grounded, unpretentious */}
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-black/40 text-neutral-300 backdrop-blur-md border border-white/15 mb-6 text-xs font-normal">
-            <span>Surendranagar, Gujarat · Processing facility</span>
-          </div>
+          {/* Location eyebrow — arrives first to anchor context */}
+          <motion.p
+            {...pose(0, 14)}
+            className="inline-flex items-center gap-2 font-body text-xs font-medium tracking-[0.06em] uppercase text-amber-200/95 mb-5"
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-ni-rust animate-pulse" aria-hidden="true" />
+            <span>Surendranagar, Gujarat · Est. 2021</span>
+          </motion.p>
 
-          {/* Headline — editorial typography with Fraunces bold italic brand voice */}
-          <h1 className="font-heading text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-[1.12] sm:leading-[1.08] tracking-[-0.03em] mb-6 drop-shadow-md">
-            <span className="font-fraunces font-bold italic text-amber-200 sm:whitespace-nowrap">
-              <DecryptedText
-                text="Pure Nectar Ingredients"
-                animateOn="view"
-                speed={40}
-                maxIterations={10}
-                sequential={true}
-                className="font-fraunces font-bold italic text-amber-200"
-                encryptedClassName="font-fraunces font-bold italic text-amber-200/50"
-              />
-            </span>
+          {/* Headline — Fraunces editorial serif steals focus with two-beat pose reveal */}
+          <h1 className="font-fraunces text-4xl sm:text-6xl lg:text-[4.25rem] font-semibold text-white leading-[1.06] tracking-[-0.025em] mb-6 drop-shadow-md">
+            <motion.span {...pose(0.08, 30)} className="inline-block">
+              <span className="italic text-amber-200 font-medium">Pure Nectar</span>{' '}
+              Ingredients.
+            </motion.span>
             <br />
-            <span className="text-white font-extrabold">From field to powders.</span>
+            <motion.span {...pose(0.18, 30)} className="inline-block text-white">
+              Whole produce, dried right.
+            </motion.span>
           </h1>
 
-          {/* Clear, direct statement */}
-          <p className="font-body text-base sm:text-lg text-neutral-200 font-normal leading-relaxed max-w-2xl mb-8 sm:mb-10 drop-shadow-sm">
-            We make pure dehydrated vegetable, fruit, and spice powders for food businesses
-            and commercial kitchens. Single-ingredient, low-temperature dehydration, zero fillers.
-          </p>
+          {/* Clear, human B2B value statement */}
+          <motion.p
+            {...pose(0.28, 22)}
+            className="font-body text-base sm:text-lg text-neutral-200 font-normal leading-relaxed max-w-xl mb-8 sm:mb-10 drop-shadow-sm"
+          >
+            Dehydrated vegetable, fruit, and spice powders milled in Surendranagar for food brands and commercial kitchens. One ingredient per bag. No fillers, no flow agents.
+          </motion.p>
 
-          {/* CTA Buttons */}
-          <div className="flex flex-wrap gap-4 pt-1 mb-10 sm:mb-12 items-center">
-            <Magnet magnetStrength={3.5} padding={70} maxOffset={12}>
+          {/* CTA Buttons — Enhanced Magnet + Squash & Stretch + Follow Through */}
+          <motion.div
+            {...pose(0.36, 20)}
+            className="flex flex-wrap gap-3.5 pt-1 mb-10 sm:mb-12 items-center"
+          >
+            <Magnet magnetStrength={3.2} padding={75} maxOffset={12} tilt={4} scale={1.03}>
               <Button
                 variant="primary"
                 size="lg"
                 href="/products"
-                className="h-13 sm:h-14 px-8 flex items-center justify-center rounded-xl text-sm font-semibold
-                           bg-ni-rust text-white hover:bg-ni-rust-lt shadow-md hover:-translate-y-0.5
-                           transition-transform transition-colors duration-200 motion-reduce:transition-none motion-reduce:hover:translate-none
-                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ni-rust focus-visible:ring-offset-2 min-w-[180px] sm:min-w-[200px]"
+                className="h-12 sm:h-13 px-7 flex items-center justify-center rounded-full text-sm font-medium
+                           bg-ni-rust text-white hover:bg-ni-rust-lt shadow-md
+                           min-w-[180px]"
               >
                 Explore 40 Powders
               </Button>
@@ -128,39 +165,46 @@ export default function Hero() {
               variant="ghost"
               size="lg"
               href="/contact"
-              className="h-13 sm:h-14 px-8 flex items-center justify-center rounded-xl text-sm font-semibold
-                         border border-white/25 text-white bg-black/40 backdrop-blur-md
-                         hover:border-ni-rust hover:text-white hover:-translate-y-0.5
-                         transition-transform transition-colors duration-200 motion-reduce:transition-none motion-reduce:hover:translate-none
-                         focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ni-rust focus-visible:ring-offset-2 min-w-[180px] sm:min-w-[200px] btn-press"
+              className="h-12 sm:h-13 px-7 flex items-center justify-center rounded-full text-sm font-medium
+                         border border-white/30 text-white bg-black/35
+                         hover:border-amber-200 hover:text-amber-100
+                         min-w-[180px]"
             >
-              Order Commercial Trial
+              Order Trial Pack
             </Button>
-          </div>
+          </motion.div>
 
-          {/* Technical specification credentials */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 pt-6 border-t border-white/15 max-w-2xl">
+          {/* Clean technical spec strip — Secondary Action settle */}
+          <motion.div
+            {...pose(0.46, 16)}
+            className="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-8 pt-6 border-t border-white/20 max-w-2xl"
+          >
             <div>
-              <div className="text-white font-semibold text-sm">100% Single-source</div>
-              <div className="text-neutral-300 text-xs mt-0.5">Whole produce, zero additives or carriers</div>
+              <div className="font-body text-[11px] font-medium uppercase tracking-[0.08em] text-amber-200/85">Purity</div>
+              <div className="text-white font-medium text-sm mt-1">100% single-source</div>
             </div>
             <div>
-              <div className="text-white font-semibold text-sm">80 to 100 Mesh Fineness</div>
-              <div className="text-neutral-300 text-xs mt-0.5">Micro-milled for rapid dispersion</div>
+              <div className="font-body text-[11px] font-medium uppercase tracking-[0.08em] text-amber-200/85">Particle Size</div>
+              <div className="text-white font-medium text-sm mt-1">80 to 100 mesh</div>
             </div>
             <div>
-              <div className="text-white font-semibold text-sm">1 kg to 25 kg Packs</div>
-              <div className="text-neutral-300 text-xs mt-0.5">R&amp;D trial pouches to commercial bags</div>
+              <div className="font-body text-[11px] font-medium uppercase tracking-[0.08em] text-amber-200/85">Pack Scale</div>
+              <div className="text-white font-medium text-sm mt-1">1 kg trial to 25 kg bags</div>
             </div>
-          </div>
+          </motion.div>
 
         </div>
       </div>
 
-      {/* Swatch Pill Strip (Image #21) */}
-      <div className="relative z-10 mt-6 sm:mt-8 w-full">
+      {/* Swatch Pill Strip — follows through smoothly without hiding */}
+      <motion.div
+        initial={{ opacity: 1, y: 14 }}
+        animate={revealed ? { opacity: 1, y: 0 } : { opacity: 1, y: 14 }}
+        transition={{ duration: 0.52, delay: 0.25, ease: EASE.editorial }}
+        className="relative z-10 mt-6 sm:mt-8 w-full"
+      >
         <SwatchStrip />
-      </div>
+      </motion.div>
     </section>
   )
 }

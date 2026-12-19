@@ -16,16 +16,16 @@ export default function SectionHeading({
   return (
     <div className={align === 'center' ? 'text-center' : 'text-left'}>
       {tag && (
-        <p className="font-body text-xs font-medium text-ni-rust mb-3">
+        <p className="font-body text-xs font-semibold text-ni-rust tracking-[0.06em] uppercase mb-3">
           {tag}
         </p>
       )}
-      <h2 className="font-heading text-section font-extrabold tracking-tight text-neutral-900 dark:text-neutral-50">
+      <h2 className="font-fraunces text-section font-semibold tracking-[-0.025em] leading-[1.1] text-ni-primary">
         {heading}
       </h2>
       {sub && (
         <p
-          className={`font-body text-base text-neutral-600 dark:text-neutral-300 mt-4 max-w-2xl${align === 'center' ? ' mx-auto' : ''} leading-relaxed`}
+          className={`font-body text-sm sm:text-base text-ni-secondary mt-4 max-w-2xl${align === 'center' ? ' mx-auto' : ''} leading-relaxed`}
         >
           {sub}
         </p>

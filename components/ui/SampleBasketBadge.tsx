@@ -1,8 +1,15 @@
 'use client'
 
 import React, { useState, useRef, useEffect } from 'react'
+import { motion, AnimatePresence } from 'motion/react'
 import { useSampleBasket } from '../../context/SampleBasketContext'
 import { useRouter } from 'next/navigation'
+import {
+  EASE,
+  SPRING,
+  NI_CART_LAND_EVENT,
+  launchPowderArc,
+} from '../../lib/motion'
 
 function CartBagIcon() {
   return (
@@ -15,10 +22,10 @@ function CartBagIcon() {
 }
 
 const POPULAR_RECOMMENDATIONS = [
-  { id: '1', slug: 'tomato-powder', name: 'Tomato Powder', sku: 'NI-TOM-001', category: 'vegetable' },
-  { id: '2', slug: 'onion-powder', name: 'Onion Powder', sku: 'NI-ONI-002', category: 'vegetable' },
-  { id: '3', slug: 'garlic-powder', name: 'Garlic Powder', sku: 'NI-GAR-003', category: 'vegetable' },
-  { id: '12', slug: 'spray-dried-watermelon-powder', name: 'Watermelon Powder', sku: 'NI-WAT-006', category: 'fruit' },
+  { id: '1', slug: 'tomato-powder', name: 'Tomato Powder', sku: 'NI-TOM-001', category: 'vegetable', hex: '#C23B22' },
+  { id: '2', slug: 'onion-powder', name: 'Onion Powder', sku: 'NI-ONI-002', category: 'vegetable', hex: '#C9855A' },
+  { id: '3', slug: 'garlic-powder', name: 'Garlic Powder', sku: 'NI-GAR-003', category: 'vegetable', hex: '#D8C2A2' },
+  { id: '12', slug: 'spray-dried-watermelon-powder', name: 'Watermelon Powder', sku: 'NI-WAT-006', category: 'fruit', hex: '#E04B5A' },
 ]
 
 export default function SampleBasketBadge() {
@@ -26,8 +33,21 @@ export default function SampleBasketBadge() {
   const router = useRouter()
   const [isOpen, setIsOpen] = useState(false)
   const [showToast, setShowToast] = useState(false)
+  const [impactKey, setImpactKey] = useState(0)
+  const [impactColor, setImpactColor] = useState('#BC4B20')
   const panelRef = useRef<HTMLDivElement>(null)
   const toastTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+
+  // Listen for curved powder arc landing impact
+  useEffect(() => {
+    const onImpact = (e: Event) => {
+      const detail = (e as CustomEvent<{ color?: string }>).detail
+      setImpactColor(detail?.color || '#BC4B20')
+      setImpactKey((k) => k + 1)
+    }
+    window.addEventListener(NI_CART_LAND_EVENT, onImpact)
+    return () => window.removeEventListener(NI_CART_LAND_EVENT, onImpact)
+  }, [])
 
   // Close panel on click/touch outside (handles both mouse and touch)
   useEffect(() => {
@@ -89,32 +109,41 @@ export default function SampleBasketBadge() {
 
   return (
     <>
-      {/* ── Top Floating Warning Toast (when opened while empty) ───────── */}
-      {showToast && totalItems === 0 && (
-        <div
-          role="alert"
-          className="fixed top-20 sm:top-24 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-md animate-slide-down pointer-events-auto"
-        >
-          <div className="flex items-center justify-between gap-3 p-4 rounded-2xl bg-amber-900/95 dark:bg-[#201812]/95 text-amber-100 border border-amber-500/50 shadow-2xl backdrop-blur-xl">
-            <div className="flex items-center gap-3">
-              <span className="text-2xl flex-shrink-0">⚠️</span>
-              <div>
-                <p className="font-heading text-xs uppercase tracking-wider font-extrabold text-amber-400">Notice</p>
-                <p className="font-body text-xs sm:text-sm font-semibold text-white leading-snug">
-                  Your cart is empty! Select powders from the catalog to get started.
-                </p>
+      {/* ── Top Floating Warning Toast (Staging + Exaggerated Spring Drop) ─── */}
+      <AnimatePresence>
+        {showToast && totalItems === 0 && (
+          <motion.div
+            key="empty-cart-toast"
+            role="alert"
+            initial={{ opacity: 0, y: -24, x: '-50%', scale: 0.92 }}
+            animate={{ opacity: 1, y: 0, x: '-50%', scale: 1 }}
+            exit={{ opacity: 0, y: -16, x: '-50%', scale: 0.94 }}
+            transition={SPRING.follow}
+            className="fixed top-20 sm:top-24 left-1/2 z-[100] w-[92%] max-w-md pointer-events-auto"
+          >
+            <div className="flex items-center justify-between gap-3 p-4 rounded-2xl bg-amber-900/95 dark:bg-[#201812]/95 text-amber-100 border border-amber-500/50 shadow-2xl backdrop-blur-xl">
+              <div className="flex items-center gap-3">
+                <span className="text-2xl flex-shrink-0">⚠️</span>
+                <div>
+                  <p className="font-heading text-xs uppercase tracking-wider font-extrabold text-amber-400">Notice</p>
+                  <p className="font-body text-xs sm:text-sm font-semibold text-white leading-snug">
+                    Your cart is empty! Select powders from the catalog to get started.
+                  </p>
+                </div>
               </div>
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.85 }}
+                onClick={() => setShowToast(false)}
+                className="text-amber-300 hover:text-white text-lg font-bold p-1 cursor-pointer flex-shrink-0"
+                aria-label="Dismiss warning"
+              >
+                ✕
+              </motion.button>
             </div>
-            <button
-              onClick={() => setShowToast(false)}
-              className="text-amber-300 hover:text-white text-lg font-bold p-1 cursor-pointer flex-shrink-0"
-              aria-label="Dismiss warning"
-            >
-              ✕
-            </button>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* ── Outer Drawer & Trigger Wrapper ─────────────────────────────── */}
       <div
@@ -124,17 +153,20 @@ export default function SampleBasketBadge() {
           isOpen || totalItems > 0 ? 'pointer-events-auto' : 'pointer-events-none'
         }`}
       >
-        {/* ── Expanded panel ───────────────────────────────────────────── */}
-        <div
-          className={`
-            w-[calc(100vw-1.5rem)] sm:w-92 max-w-sm bg-white dark:bg-[#1A1A1D] text-ni-primary rounded-3xl shadow-2xl border border-neutral-200 dark:border-neutral-800
-            transition-all duration-300 origin-bottom-right overflow-hidden max-h-[85vh] flex flex-col
-            ${isOpen ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto' : 'opacity-0 scale-95 translate-y-2 pointer-events-none'}
-          `}
-          role="region"
-          aria-label="Cart"
-          aria-hidden={!isOpen}
-        >
+        {/* ── Expanded panel (Pose to Pose + Follow Through) ────────────── */}
+        <AnimatePresence>
+          {isOpen && (
+            <motion.div
+              key="sample-basket-panel"
+              initial={{ opacity: 0, scale: 0.86, y: 18, rotate: 1 }}
+              animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 14, rotate: 0.6 }}
+              transition={{ duration: 0.3, ease: EASE.editorial }}
+              style={{ transformOrigin: 'bottom right' }}
+              className="w-[calc(100vw-1.5rem)] sm:w-92 max-w-sm bg-white dark:bg-[#1A1A1D] text-ni-primary rounded-3xl shadow-2xl border border-neutral-200 dark:border-neutral-800 overflow-hidden max-h-[85vh] flex flex-col pointer-events-auto"
+              role="region"
+              aria-label="Cart"
+            >
           {/* Header */}
           <div className="flex items-center justify-between px-5 pt-4 pb-3.5 border-b border-neutral-200 dark:border-neutral-800 flex-shrink-0">
             <div>
@@ -184,15 +216,27 @@ export default function SampleBasketBadge() {
                 </p>
                 <div className="flex flex-wrap gap-1.5 justify-center">
                   {POPULAR_RECOMMENDATIONS.map((rec) => (
-                    <button
+                    <motion.button
                       key={rec.id}
                       type="button"
-                      onClick={() => addToBasket(rec)}
+                      whileHover={{ y: -2, scale: 1.04 }}
+                      whileTap={{ scaleX: 1.06, scaleY: 0.9 }}
+                      transition={SPRING.snappy}
+                      onClick={(e) => {
+                        launchPowderArc(e.currentTarget, { color: rec.hex })
+                        addToBasket({
+                          id: rec.id,
+                          slug: rec.slug,
+                          name: rec.name,
+                          sku: rec.sku,
+                          category: rec.category,
+                        })
+                      }}
                       className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-neutral-100 dark:bg-neutral-800 hover:bg-ni-rust/10 dark:hover:bg-ni-rust/20 border border-neutral-200 dark:border-neutral-700 hover:border-ni-rust text-[11px] font-body font-bold text-ni-primary hover:text-ni-rust transition-colors cursor-pointer"
                     >
                       <span className="text-ni-rust font-extrabold">+</span>
                       <span>{rec.name}</span>
-                    </button>
+                    </motion.button>
                   ))}
                 </div>
               </div>
@@ -209,8 +253,17 @@ export default function SampleBasketBadge() {
             <>
               {/* Items list */}
               <ul className="px-5 py-4 space-y-3.5 max-h-64 overflow-y-auto" style={{ touchAction: 'pan-y' }}>
+                <AnimatePresence mode="popLayout">
                 {basket.map((item) => (
-                  <li key={item.id} className="flex items-center justify-between gap-2.5 group">
+                  <motion.li
+                    key={item.id}
+                    layout
+                    initial={{ opacity: 0, x: 18, scale: 0.96 }}
+                    animate={{ opacity: 1, x: 0, scale: 1 }}
+                    exit={{ opacity: 0, x: -24, scale: 0.92 }}
+                    transition={{ duration: 0.22, ease: EASE.editorial }}
+                    className="flex items-center justify-between gap-2.5 group"
+                  >
                     {/* Dot + name */}
                     <div className="flex items-center gap-2.5 min-w-0 flex-1">
                       <span
@@ -255,25 +308,28 @@ export default function SampleBasketBadge() {
                     </div>
 
                     {/* Remove */}
-                    <button
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.82 }}
                       onClick={() => removeFromBasket(item.id)}
-                      className="w-6 h-6 rounded-full bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-all flex items-center justify-center font-bold text-xs flex-shrink-0 cursor-pointer"
+                      className="w-6 h-6 rounded-full bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-colors flex items-center justify-center font-bold text-xs flex-shrink-0 cursor-pointer"
                       aria-label={`Remove ${item.name} from cart`}
                       title="Remove item"
                     >
                       <svg className="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                       </svg>
-                    </button>
-                  </li>
+                    </motion.button>
+                  </motion.li>
                 ))}
+                </AnimatePresence>
               </ul>
 
               {/* CTA */}
               <div className="px-5 pb-5 pt-3 border-t border-neutral-200 dark:border-neutral-800 flex-shrink-0">
                 <button
                   onClick={() => { setIsOpen(false); router.push('/contact') }}
-                  className="w-full bg-ni-rust text-white font-body text-sm font-bold uppercase tracking-widest py-3.5 rounded-full hover:bg-ni-rust-lt hover:shadow-premium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ni-rust focus-visible:ring-offset-2 btn-press cursor-pointer"
+                  className="w-full bg-ni-rust text-white font-body text-sm font-bold uppercase tracking-widest py-3.5 rounded-full hover:bg-ni-rust-lt hover:shadow-premium transition-[background-color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ni-rust focus-visible:ring-offset-2 btn-press cursor-pointer"
                 >
                   Proceed to Checkout →
                 </button>
@@ -283,35 +339,63 @@ export default function SampleBasketBadge() {
               </div>
             </>
           )}
-        </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-        {/* ── Trigger button (Visible when items in basket) ─────────────── */}
-        {totalItems > 0 && (
-          <button
-            onClick={() => setIsOpen((prev) => !prev)}
-            className={`
-              pointer-events-auto
-              flex items-center gap-2.5 px-4.5 py-3
-              bg-white dark:bg-[#1A1A1D] rounded-full shadow-2xl border border-neutral-200 dark:border-neutral-800
-              transition-all duration-200
-              hover:scale-105 active:scale-95
-              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ni-rust focus-visible:ring-offset-2 focus-visible:ring-offset-ni-bg
-              btn-press cursor-pointer
-            `}
-            aria-label={`Cart — ${totalItems} item${totalItems !== 1 ? 's' : ''}. Click to ${isOpen ? 'close' : 'view'}.`}
-            aria-expanded={isOpen}
-          >
-            <span className="text-ni-rust"><CartBagIcon /></span>
-            <span className="flex items-center gap-2">
-              <span className="font-body text-sm font-bold text-ni-primary">
-                Cart
-              </span>
-              <span className="w-5 h-5 rounded-full bg-ni-rust text-white font-body text-xs font-bold flex items-center justify-center">
-                {totalItems}
-              </span>
-            </span>
-          </button>
-        )}
+        {/* ── Trigger button (Arc Target + Squash & Stretch + Exaggerated Ring) ── */}
+        <AnimatePresence>
+          {totalItems > 0 && (
+            <motion.div
+              key="floating-cart-trigger"
+              initial={{ opacity: 0, scale: 0.5, y: 24 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.6, y: 20 }}
+              transition={SPRING.bounce}
+              className="relative"
+            >
+              {impactKey > 0 && (
+                <span
+                  key={`float-ring-${impactKey}`}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-full ni-impact-ring border-2"
+                  style={{ borderColor: impactColor }}
+                />
+              )}
+              <button
+                key={`float-btn-${impactKey}`}
+                type="button"
+                data-cart-target="floating"
+                onClick={() => setIsOpen((prev) => !prev)}
+                className={`
+                  pointer-events-auto
+                  flex items-center gap-2.5 px-4.5 py-3
+                  bg-white dark:bg-[#1A1A1D] rounded-full shadow-2xl border border-neutral-200 dark:border-neutral-800
+                  transition-[background-color,border-color,box-shadow] duration-200
+                  hover:scale-105
+                  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ni-rust focus-visible:ring-offset-2 focus-visible:ring-offset-ni-bg
+                  btn-press cursor-pointer
+                  ${impactKey > 0 ? 'ni-squash-land' : ''}
+                `}
+                aria-label={`Cart — ${totalItems} item${totalItems !== 1 ? 's' : ''}. Click to ${isOpen ? 'close' : 'view'}.`}
+                aria-expanded={isOpen}
+              >
+                <span className="text-ni-rust"><CartBagIcon /></span>
+                <span className="flex items-center gap-2">
+                  <span className="font-body text-sm font-bold text-ni-primary">
+                    Cart
+                  </span>
+                  <span
+                    key={`float-count-${totalItems}-${impactKey}`}
+                    className="w-5 h-5 rounded-full bg-ni-rust text-white font-body text-xs font-bold flex items-center justify-center tabular-nums ni-badge-pop"
+                  >
+                    {totalItems}
+                  </span>
+                </span>
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </>
   )
