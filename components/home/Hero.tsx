@@ -118,9 +118,21 @@ export default function Hero() {
           {/* Location eyebrow — arrives first to anchor context */}
           <motion.p
             {...pose(0, 14)}
-            className="inline-flex items-center gap-2 font-body text-xs font-medium tracking-[0.06em] uppercase text-amber-200/95 mb-5"
+            className="inline-flex items-center gap-1.5 font-body text-xs font-medium tracking-[0.06em] uppercase text-amber-200/95 mb-5"
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-ni-rust animate-pulse" aria-hidden="true" />
+            <svg
+              className="w-3.5 h-3.5 text-ni-rust flex-shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
             <span>Surendranagar, Gujarat · Est. 2021</span>
           </motion.p>
 

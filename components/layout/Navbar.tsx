@@ -32,11 +32,39 @@ export default function Navbar() {
   const mobileInputRef = useRef<HTMLInputElement>(null)
   const desktopSearchContainerRef = useRef<HTMLDivElement>(null)
   const mobileSearchContainerRef = useRef<HTMLDivElement>(null)
+  const navLinkRefs = useRef<Record<string, HTMLAnchorElement | null>>({})
+  const [navPill, setNavPill] = useState<{ left: number; width: number; ready: boolean; animated: boolean }>({
+    left: 0,
+    width: 0,
+    ready: false,
+    animated: false,
+  })
   const [user, setUser] = useState<User | null>(null)
   const [mounted, setMounted] = useState(false)
   const [cartImpactKey, setCartImpactKey] = useState(0)
   const [impactColor, setImpactColor] = useState('#BC4B20')
   const supabase = createClient()
+
+  // Keep the desktop active pill strictly horizontal inside <nav> (immune to page scroll resets)
+  useEffect(() => {
+    const updatePill = (animated: boolean) => {
+      const el = navLinkRefs.current[pathname]
+      if (!el) {
+        setNavPill((prev) => ({ ...prev, ready: false }))
+        return
+      }
+      setNavPill((prev) => ({
+        left: el.offsetLeft,
+        width: el.offsetWidth,
+        ready: true,
+        animated: prev.ready && animated,
+      }))
+    }
+    updatePill(true)
+    const onResize = () => updatePill(false)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [pathname])
 
   // Listen for curved powder arc landing impact (Squash & Stretch + Exaggerated Feedback)
   useEffect(() => {
@@ -221,29 +249,34 @@ export default function Navbar() {
               </div>
             </Link>
 
-            {/* Desktop Navigation Links — Shared layoutId indicator for Staging & Follow Through */}
-            <nav className="hidden md:flex items-center gap-1 bg-neutral-100/90 dark:bg-neutral-800/90 px-2 py-1 rounded-full border border-neutral-200/80 dark:border-neutral-700 shadow-inner">
+            {/* Desktop Navigation Links — Direct horizontal pill slide strictly inside <nav> */}
+            <nav className="relative hidden md:flex items-center gap-1 bg-neutral-100/90 dark:bg-neutral-800/90 px-2 py-1 rounded-full border border-neutral-200/80 dark:border-neutral-700 shadow-inner">
+              {navPill.ready && (
+                <motion.span
+                  aria-hidden="true"
+                  initial={false}
+                  animate={{ x: navPill.left, width: navPill.width }}
+                  transition={navPill.animated ? SPRING.pill : { duration: 0 }}
+                  className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-ni-rust shadow-sm"
+                />
+              )}
               {NAV_LINKS.map((link) => {
                 const isActive = pathname === link.href
                 return (
                   <Link
                     key={link.href}
+                    ref={(el) => {
+                      navLinkRefs.current[link.href] = el
+                    }}
                     href={link.href}
-                    className={`relative font-body text-xs font-semibold px-4 py-1.5 transition-colors duration-150 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ni-rust active:scale-95 ${
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`relative z-10 font-body text-xs font-semibold px-4 py-1.5 transition-colors duration-150 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ni-rust active:scale-95 ${
                       isActive
                         ? 'text-white font-bold'
                         : 'text-neutral-700 dark:text-neutral-200 hover:text-ni-rust dark:hover:text-white'
                     }`}
                   >
-                    {isActive && (
-                      <motion.span
-                        layoutId="nav-active-pill"
-                        transition={SPRING.pill}
-                        className="absolute inset-0 rounded-full bg-ni-rust shadow-sm"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span className="relative z-10">{link.label}</span>
+                    {link.label}
                   </Link>
                 )
               })}
